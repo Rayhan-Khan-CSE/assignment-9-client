@@ -78,7 +78,7 @@ const SignInPage = () => {
                                     </p>
                                 </div>
                                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FCE9DC] text-2xl">
-                                    🍽️
+                                    🍕
                                 </div>
                             </div>
                         </div>

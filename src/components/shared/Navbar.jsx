@@ -10,13 +10,22 @@ const Navbar = () => {
     return (
         <nav className="sticky top-0 z-50 w-full border-b border-orange-100 bg-[#FFF9F2] shadow-sm">
             <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-                <Link href="/" className="flex items-center gap-2">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#C62828] text-white">
-                        <Pizza size={27} />
+                <Link href="/" className="flex shrink-0 items-center gap-2 sm:gap-3">
+                    {/* Pizza Icon */}
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#C62828] text-white sm:h-12 sm:w-12">
+                        <Pizza size={25} />
                     </div>
-                    <span className="text-2xl font-extrabold text-[#8B1E1E]">
-                        Pizza<span className="text-[#F07818]">Hub</span>
-                    </span>
+
+                    {/* Brand Name and Tagline */}
+                    <div className="flex flex-col">
+                        <span className="text-xl font-extrabold leading-tight tracking-tight text-[#8B1E1E] sm:text-2xl">
+                            Pizza<span className="text-[#F07818]">Hub</span>
+                        </span>
+
+                        <span className="mt-1 text-[9px] font-bold uppercase tracking-wider text-[#E85D04] sm:text-[10px]">
+                            Fresh Taste, Happy Moments
+                        </span>
+                    </div>
                 </Link>
                 <div className="hidden items-center gap-10 md:flex">
                     <Link
