@@ -3,40 +3,40 @@
 
 import Image from "next/image";
 import logo1 from "@/app/assets/Google.png"
-// import { authClient, signIn } from "../../lib/auth-client";
+import { authClient, signIn } from "@/lib/auth-client"
 import { redirect } from "next/navigation";
-// import { toast } from "react-toastify";
+import { toast } from "react-toastify";
 import Link from "next/link";
 import { Pizza } from "lucide-react";
 
 const SignInPage = () => {
-    // const onSubmit = async (e) => {
-    //     e.preventDefault();
-    //     const formData = new FormData(e.target);
-    //     const user = Object.fromEntries(formData.entries());
-    //     console.log(user);
+    const onSubmit = async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const user = Object.fromEntries(formData.entries());
+        console.log(user);
 
-    //     const { data, error } = await signIn.email({
-    //         email: user.email,
-    //         password: user.password
-    //     });
+        const { data, error } = await signIn.email({
+            email: user.email,
+            password: user.password
+        });
 
-    //     if (data) {
-    //         toast.success('You have signed in successfully!');
-    //         redirect("/");
-    //     }
+        if (data) {
+            toast.success('You have signed in successfully!');
+            redirect("/");
+        }
 
-    //     if (error) {
-    //         toast.error('Incorrect email or password!');
-    //     }
-    // }
+        if (error) {
+            toast.error('Incorrect email or password!');
+        }
+    }
 
-    // const handleGoogleSignIn = async () => {
-    //     const data = await authClient.signIn.social({
-    //         provider: "google",
-    //     });
-    //     console.log(data);
-    // }
+    const handleGoogleSignIn = async () => {
+        const data = await authClient.signIn.social({
+            provider: "google",
+        });
+        console.log(data);
+    }
 
     return (
         <div className="min-h-screen bg-[#FFF9F2] px-4 py-12 sm:px-6 lg:py-16">
@@ -64,7 +64,7 @@ const SignInPage = () => {
                     </div>
                 </div>
                 <form
-                    // onSubmit={onSubmit}
+                    onSubmit={onSubmit}
                     className="w-full max-w-md">
                     <fieldset className="overflow-hidden rounded-3xl border border-[#F0DDCD] bg-white shadow-xl shadow-[#8B1E1E]/5">
                         <div className="border-b border-orange-100 bg-[#FFFCF8] px-6 py-6 sm:px-8">
@@ -114,7 +114,7 @@ const SignInPage = () => {
                             </div>
                             <button
                                 type="button"
-                                // onClick={handleGoogleSignIn}
+                                onClick={handleGoogleSignIn}
                                 className="btn h-12 w-full rounded-xl border border-[#EAD7C7] bg-white text-sm font-bold text-[#3D2924] transition-all duration-300 hover:border-[#C62828] hover:bg-[#FFFCF8]"
                             >
                             <div className="flex justify-center items-center gap-3">

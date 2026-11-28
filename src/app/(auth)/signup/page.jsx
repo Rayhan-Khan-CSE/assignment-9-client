@@ -2,89 +2,89 @@
 
 import Image from "next/image";
 import logo1 from "@/app/assets/Google.png"
-// import { authClient, signUp } from "../../lib/auth-client";
 import { useRouter } from "next/navigation";
+import { authClient, signUp } from "@/lib/auth-client";
 import React from "react";
-// import { toast } from "react-toastify";
+import { toast } from "react-toastify";
 import Link from "next/link";
 import { Pizza } from "lucide-react";
 
 const SignUpPage = () => {
-    // const router = useRouter();
+    const router = useRouter();
 
-    // const onSubmit = async (e) => {
-    //     e.preventDefault();
+    const onSubmit = async (e) => {
+        e.preventDefault();
 
-    //     const formData = new FormData(e.currentTarget);
-    //     const user = Object.fromEntries(formData.entries());
+        const formData = new FormData(e.currentTarget);
+        const user = Object.fromEntries(formData.entries());
 
-    //     const name = String(user.name || "").trim();
-    //     const email = String(user.email || "").trim();
-    //     const password = String(user.password || "");
-    //     const image = String(user.image || "").trim();
-    //     const role = String(user.role || "");
+        const name = String(user.name || "").trim();
+        const email = String(user.email || "").trim();
+        const password = String(user.password || "");
+        const image = String(user.image || "").trim();
+        const role = String(user.role || "");
 
-    //     if (!name || !email || !password || !role) {
-    //         toast.error("Please fill in all required fields!");
-    //         return;
-    //     }
+        if (!name || !email || !password || !role) {
+            toast.error("Please fill in all required fields!");
+            return;
+        }
 
-    //     if (password.length < 6) {
-    //         toast.error("Password must be at least 6 characters long!");
-    //         return;
-    //     }
+        if (password.length < 6) {
+            toast.error("Password must be at least 6 characters long!");
+            return;
+        }
 
-    //     if (!/[A-Z]/.test(password)) {
-    //         toast.error("Password must contain at least one uppercase letter!");
-    //         return;
-    //     }
+        if (!/[A-Z]/.test(password)) {
+            toast.error("Password must contain at least one uppercase letter!");
+            return;
+        }
 
-    //     if (!/[a-z]/.test(password)) {
-    //         toast.error("Password must contain at least one lowercase letter!");
-    //         return;
-    //     }
+        if (!/[a-z]/.test(password)) {
+            toast.error("Password must contain at least one lowercase letter!");
+            return;
+        }
 
-    //     if (role !== "customer" && role !== "vendor") {
-    //         toast.error("Please select a valid account role!");
-    //         return;
-    //     }
+        if (role !== "customer" && role !== "vendor") {
+            toast.error("Please select a valid account role!");
+            return;
+        }
 
-    //     try {
-    //         const { data, error } = await signUp.email({
-    //             name,
-    //             email,
-    //             password,
-    //             image: image || undefined,
-    //             role,
-    //         });
+        try {
+            const { data, error } = await signUp.email({
+                name,
+                email,
+                password,
+                image: image || undefined,
+                role,
+            });
 
-    //         if (error) {
-    //             toast.error("Unable to create account. Please try again.");
-    //             return;
-    //         }
+            if (error) {
+                toast.error("Unable to create account. Please try again.");
+                return;
+            }
 
-    //         if (data) {
-    //             toast.success("Account created successfully!");
-    //             router.push("/signin");
-    //         }
+            if (data) {
+                toast.success("Account created successfully!");
+                router.push("/signin");
+            }
 
-    //     } catch (error) {
-    //         toast.error("Something went wrong. Please try again.");
-    //         console.error(error);
-    //     }
-    // };
+        } catch (error) {
+            toast.error("Something went wrong. Please try again.");
+            console.error(error);
+        }
+    };
 
-    // const handleGoogleSignIn = async () => {
-    //     try {
-    //         await authClient.signIn.social({
-    //             provider: "google",
-    //             callbackURL: "/signup/complete",
-    //         });
-    //     } catch (error) {
-    //         toast.error("Google sign in failed. Please try again.");
-    //         console.error(error);
-    //     }
-    // };
+    const handleGoogleSignIn = async () => {
+        try {
+            await authClient.signIn.social({
+                provider: "google",
+                callbackURL: "/signup/complete",
+            });
+        } catch (error) {
+            toast.error("Google sign in failed. Please try again.");
+            console.error(error);
+        }
+    };
 
     return (
         <div className="min-h-screen bg-[#FFF9F2] px-4 py-10 sm:px-6 lg:py-14">
@@ -112,7 +112,7 @@ const SignUpPage = () => {
                     </div>
                 </div>
                 <form
-                    // onSubmit={onSubmit}
+                    onSubmit={onSubmit}
                     className="w-full max-w-lg">
                     <fieldset className="overflow-hidden rounded-3xl border border-[#F0DDCD] bg-white shadow-xl shadow-[#8B1E1E]/5">
                         <div className="border-b border-orange-100 bg-[#FFFCF8] px-6 py-6 sm:px-8">
@@ -199,10 +199,10 @@ const SignUpPage = () => {
                                     Choose your account type
                                 </option>
                                 <option value="customer">
-                                    Customer
+                                    customer
                                 </option>
                                 <option value="vendor">
-                                    Vendor (Restaurant Owner)
+                                    vendor
                                 </option>
                             </select>
                             <p className="mt-2 text-xs text-[#A38A7E]">
@@ -219,7 +219,7 @@ const SignUpPage = () => {
                             </div>
                             <button
                                 type="button"
-                                // onClick={handleGoogleSignIn}
+                                onClick={handleGoogleSignIn}
                                 className="btn h-12 w-full rounded-xl border border-[#EAD7C7] bg-white text-sm font-bold text-[#3D2924] transition-all duration-300 hover:border-[#C62828] hover:bg-[#FFFCF8]"
                             >
                                 <div className="flex justify-center items-center gap-3">
