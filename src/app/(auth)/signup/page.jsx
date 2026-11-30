@@ -1,55 +1,57 @@
 "use client";
-
+import { useState } from "react";
 import Image from "next/image";
-import logo1 from "@/app/assets/Google.png"
-import { useRouter } from "next/navigation";
-import { authClient, signUp } from "@/lib/auth-client";
-import React from "react";
-import { toast } from "react-toastify";
 import Link from "next/link";
-import { Pizza } from "lucide-react";
-
+import { useRouter } from "next/navigation";
+import {
+    Pizza,
+    Eye,
+    EyeOff,
+    ShieldCheck,
+    Store,
+    UserRound,
+    ArrowRight,
+    Truck,
+} from "lucide-react";
+import logo1 from "@/app/assets/Google.png";
+import { authClient, signUp } from "@/lib/auth-client";
+import { toast } from "react-toastify";
 const SignUpPage = () => {
     const router = useRouter();
-
+    const [showPassword, setShowPassword] = useState(false);
+    const [loading, setLoading] = useState(false);
+    const [googleLoading, setGoogleLoading] = useState(false);
     const onSubmit = async (e) => {
         e.preventDefault();
-
         const formData = new FormData(e.currentTarget);
         const user = Object.fromEntries(formData.entries());
-
         const name = String(user.name || "").trim();
         const email = String(user.email || "").trim();
         const password = String(user.password || "");
         const image = String(user.image || "").trim();
         const role = String(user.role || "");
-
         if (!name || !email || !password || !role) {
             toast.error("Please fill in all required fields!");
             return;
         }
-
         if (password.length < 6) {
             toast.error("Password must be at least 6 characters long!");
             return;
         }
-
         if (!/[A-Z]/.test(password)) {
             toast.error("Password must contain at least one uppercase letter!");
             return;
         }
-
         if (!/[a-z]/.test(password)) {
             toast.error("Password must contain at least one lowercase letter!");
             return;
         }
-
         if (role !== "customer" && role !== "vendor") {
             toast.error("Please select a valid account role!");
             return;
         }
-
         try {
+            setLoading(true);
             const { data, error } = await signUp.email({
                 name,
                 email,
@@ -57,111 +59,230 @@ const SignUpPage = () => {
                 image: image || undefined,
                 role,
             });
-
             if (error) {
-                toast.error("Unable to create account. Please try again.");
+                toast.error(
+                    error.message || "Unable to create account. Please try again."
+                );
                 return;
             }
-
             if (data) {
                 toast.success("Account created successfully!");
                 router.push("/signin");
             }
-
         } catch (error) {
             toast.error("Something went wrong. Please try again.");
             console.error(error);
+        } finally {
+            setLoading(false);
         }
     };
-
     const handleGoogleSignIn = async () => {
         try {
-            await authClient.signIn.social({
+            setGoogleLoading(true);
+            const { error } = await authClient.signIn.social({
                 provider: "google",
                 callbackURL: "/signup/complete",
             });
+            if (error) {
+                toast.error("Google sign up failed. Please try again.");
+                setGoogleLoading(false);
+            }
         } catch (error) {
-            toast.error("Google sign in failed. Please try again.");
+            toast.error("Google sign up failed. Please try again.");
             console.error(error);
+            setGoogleLoading(false);
         }
     };
-
     return (
-        <div className="min-h-screen bg-[#FFF9F2] px-4 py-10 sm:px-6 lg:py-14">
-            <div className="mx-auto flex w-full max-w-7xl flex-col items-center">
-                <div className="mb-7 text-center">
-                    <Link href="/" className="inline-flex items-center gap-2">
-                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#C62828] text-white">
-                            <Pizza size={27} />
-                        </div>
-                        <span className="text-2xl font-extrabold text-[#8B1E1E]">
-                            Pizza<span className="text-[#F07818]">Hub</span>
-                        </span>
-                    </Link>
-                    <div className="mt-5">
-                        <p className="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-[#E85D04]">
-                            Fresh Taste, Happy Moments
-                        </p>
-                        <h2 className="text-3xl font-black tracking-tight text-[#8B1E1E] sm:text-4xl">
-                            Create Your Account
-                        </h2>
-                        <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-[#765B50] sm:text-base">
-                            Join PizzaHub and discover delicious pizzas.
-                            Create your account and enjoy a fresh food experience.
-                        </p>
+        <main className="min-h-screen bg-[#FFF9F2] px-3 py-5 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+            <div className="mx-auto grid w-full max-w-7xl overflow-hidden rounded-3xl border border-[#F0DDCD] bg-white shadow-2xl shadow-[#8B1E1E]/10 lg:grid-cols-2">
+                <section className="relative flex flex-col overflow-hidden bg-[#8B1E1E] p-6 text-white sm:p-10 lg:min-h-180 lg:p-10 xl:p-12">
+                    <div
+                        className="absolute inset-0 bg-cover bg-center opacity-40"
+                        style={{
+                            backgroundImage:
+                                "url('https://images.unsplash.com/photo-1513104890138-7c749659a591?q=85&w=1400&auto=format&fit=crop')",
+                        }}
+                    />
+                    <div className="absolute inset-0 bg-linear-to-br from-[#5E1010]/95 via-[#8B1E1E]/80 to-[#C62828]/70" />
+                    <div className="absolute -right-24 top-20 h-72 w-72 rounded-full border-35 border-white/5" />
+                    <div className="absolute -bottom-32 -left-20 h-80 w-80 rounded-full border-40 border-orange-300/10" />
+                    <div className="relative z-10">
+                        <Link href="/" className="inline-flex items-center gap-3">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#C62828] shadow-lg">
+                                <Pizza size={29} />
+                            </div>
+                            <div>
+                                <h1 className="text-2xl font-black tracking-tight sm:text-3xl">
+                                    Pizza<span className="text-[#FFB15C]">Hub</span>
+                                </h1>
+                                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-orange-100">
+                                    Fresh Taste, Happy Moments
+                                </p>
+                            </div>
+                        </Link>
                     </div>
-                </div>
-                <form
-                    onSubmit={onSubmit}
-                    className="w-full max-w-lg">
-                    <fieldset className="overflow-hidden rounded-3xl border border-[#F0DDCD] bg-white shadow-xl shadow-[#8B1E1E]/5">
-                        <div className="border-b border-orange-100 bg-[#FFFCF8] px-6 py-6 sm:px-8">
-                            <div className="flex items-center justify-between">
-                                <div>
-                                    <h3 className="text-2xl font-extrabold text-[#8B1E1E]">
-                                        Sign Up
-                                    </h3>
-                                    <p className="mt-2 text-sm text-[#80675B]">
-                                        Create your PizzaHub account
-                                    </p>
-                                </div>
-                                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FCE9DC] text-2xl">
-                                    🍕
-                                </div>
+                    <div className="relative z-10 mt-12 max-w-lg sm:mt-14">
+                        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold tracking-wide backdrop-blur-sm">
+                            <span className="h-2 w-2 rounded-full bg-[#FFB15C]" />
+                            JOIN THE PIZZAHUB COMMUNITY
+                        </div>
+                        <h2 className="text-4xl font-black leading-tight tracking-tight sm:text-5xl xl:text-6xl">
+                            Your Pizza.
+                            <br />
+                            Your Choice.
+                            <br />
+                            <span className="text-[#FFB15C]">
+                                Your Moments.
+                            </span>
+                        </h2>
+                        <p className="mt-4 max-w-md text-sm leading-7 text-orange-50 sm:text-base">
+                            Create your PizzaHub account and explore a world
+                            of delicious pizzas. Discover your favorites,
+                            connect with local pizza shops, and make every
+                            meal a special moment.
+                        </p>
+                        <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                            <div className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
+                                <Pizza
+                                    size={23}
+                                    className="mb-3 text-[#FFB15C]"
+                                />
+                                <p className="text-sm font-bold">
+                                    Delicious Food
+                                </p>
+                                <p className="mt-1 text-xs text-orange-100">
+                                    Explore pizza flavors
+                                </p>
+                            </div>
+                            <div className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
+                                <Store
+                                    size={23}
+                                    className="mb-3 text-[#FFB15C]"
+                                />
+                                <p className="text-sm font-bold">
+                                    Local Shops
+                                </p>
+                                <p className="mt-1 text-xs text-orange-100">
+                                    Discover pizza stores
+                                </p>
+                            </div>
+                            <div className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
+                                <Truck
+                                    size={23}
+                                    className="mb-3 text-[#FFB15C]"
+                                />
+                                <p className="text-sm font-bold">
+                                    Easy Ordering
+                                </p>
+                                <p className="mt-1 text-xs text-orange-100">
+                                    Enjoy simple ordering
+                                </p>
                             </div>
                         </div>
-                        <div className="px-6 py-7 sm:px-8 sm:py-8">
-                            <label className="mb-2 block text-sm font-bold text-[#3D2924]">
-                                Full Name
-                            </label>
-                            <input
-                                name="name"
-                                type="text"
-                                required
-                                className="input h-12 w-full rounded-xl border border-[#EAD7C7] bg-[#FFFCF8] pl-3 text-gray-800 outline-none transition-all placeholder:text-gray-400 focus:border-[#C62828] focus:outline-none focus:ring-2 focus:ring-[#C62828]/10"
-                                placeholder="Enter your full name"
+                    </div>
+                    <div className="relative z-10 mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-white/20 pt-5 lg:mt-auto lg:pt-6">
+                        <div className="flex items-center gap-2 text-xs text-orange-100">
+                            <ShieldCheck
+                                size={18}
+                                className="text-[#FFB15C]"
                             />
-                            <label className="mb-2 mt-5 block text-sm font-bold text-[#3D2924]">
-                                Email Address
-                            </label>
-                            <input
-                                name="email"
-                                type="email"
-                                required
-                                className="input h-12 w-full rounded-xl border border-[#EAD7C7] bg-[#FFFCF8] pl-3 text-gray-800 outline-none transition-all placeholder:text-gray-400 focus:border-[#C62828] focus:outline-none focus:ring-2 focus:ring-[#C62828]/10"
-                                placeholder="you@example.com"
-                            />
-                            <label className="mb-2 mt-5 block text-sm font-bold text-[#3D2924]">
-                                Password
-                            </label>
-                            <input
-                                name="password"
-                                type="password"
-                                required
-                                className="input h-12 w-full rounded-xl border border-[#EAD7C7] bg-[#FFFCF8] pl-3 text-gray-800 outline-none transition-all placeholder:text-gray-400 focus:border-[#C62828] focus:outline-none focus:ring-2 focus:ring-[#C62828]/10"
-                                placeholder="Create a strong password"
-                            />
-                            <div className="mt-3 rounded-xl bg-[#FFFCF8] p-4">
+                            Your next favorite pizza awaits
+                        </div>
+                        <p className="text-xs text-orange-100">
+                            © 2026 PizzaHub
+                        </p>
+                    </div>
+                </section>
+                <section className="flex items-center justify-center bg-[#FFFCF8] px-5 py-10 sm:px-10 lg:px-10 xl:px-14">
+                    <div className="w-full max-w-md">
+                        <div className="mb-7">
+                            <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FCE9DC] text-[#C62828]">
+                                <UserRound size={29} />
+                            </div>
+                            <p className="mb-2 text-xs font-extrabold uppercase tracking-[0.2em] text-[#E85D04]">
+                                Get Started Today
+                            </p>
+                            <h2 className="text-3xl font-black tracking-tight text-[#8B1E1E] sm:text-4xl">
+                                Create Your Account
+                            </h2>
+                            <p className="mt-3 text-sm leading-6 text-[#80675B]">
+                                Join PizzaHub and enjoy a fresh food experience.
+                                Fill in your details to get started.
+                            </p>
+                        </div>
+                        <form onSubmit={onSubmit}>
+                            <div className="mb-4">
+                                <label
+                                    htmlFor="name"
+                                    className="mb-2 block text-sm font-bold text-[#3D2924]"
+                                >
+                                    Full Name
+                                </label>
+                                <input
+                                    id="name"
+                                    name="name"
+                                    type="text"
+                                    placeholder="Enter your full name"
+                                    autoComplete="name"
+                                    required
+                                    className="h-12.5 w-full rounded-xl border border-[#EAD7C7] bg-white px-4 text-sm text-[#3D2924] outline-none transition-all placeholder:text-[#B7A59B] focus:border-[#C62828] focus:ring-4 focus:ring-[#C62828]/10"
+                                />
+                            </div>
+                            <div className="mb-4">
+                                <label
+                                    htmlFor="email"
+                                    className="mb-2 block text-sm font-bold text-[#3D2924]"
+                                >
+                                    Email Address
+                                </label>
+                                <input
+                                    id="email"
+                                    name="email"
+                                    type="email"
+                                    placeholder="you@example.com"
+                                    autoComplete="email"
+                                    required
+                                    className="h-12.5 w-full rounded-xl border border-[#EAD7C7] bg-white px-4 text-sm text-[#3D2924] outline-none transition-all placeholder:text-[#B7A59B] focus:border-[#C62828] focus:ring-4 focus:ring-[#C62828]/10"
+                                />
+                            </div>
+                            <div className="mb-3">
+                                <label
+                                    htmlFor="password"
+                                    className="mb-2 block text-sm font-bold text-[#3D2924]"
+                                >
+                                    Password
+                                </label>
+                                <div className="relative">
+                                    <input
+                                        id="password"
+                                        name="password"
+                                        type={showPassword ? "text" : "password"}
+                                        placeholder="Create a strong password"
+                                        autoComplete="new-password"
+                                        required
+                                        className="h-12.5 w-full rounded-xl border border-[#EAD7C7] bg-white px-4 pr-12 text-sm text-[#3D2924] outline-none transition-all placeholder:text-[#B7A59B] focus:border-[#C62828] focus:ring-4 focus:ring-[#C62828]/10"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowPassword(!showPassword)}
+                                        aria-label={
+                                            showPassword
+                                                ? "Hide password"
+                                                : "Show password"
+                                        }
+                                        className="absolute right-4 top-1/2 -translate-y-1/2 text-[#80675B] transition-colors hover:text-[#C62828]"
+                                    >
+                                        {showPassword ? (
+                                            <EyeOff size={19} />
+                                        ) : (
+                                            <Eye size={19} />
+                                        )}
+
+                                    </button>
+                                </div>
+                            </div>
+                            <div className="mb-4 rounded-xl border border-[#F0DDCD] bg-[#FFF9F2] p-3">
                                 <p className="mb-2 text-sm font-bold text-[#8B1E1E]">
                                     Password Requirements
                                 </p>
@@ -169,93 +290,115 @@ const SignUpPage = () => {
                                     <p>• At least 6 characters long</p>
                                     <p>• At least one uppercase letter (A-Z)</p>
                                     <p>• At least one lowercase letter (a-z)</p>
+
                                 </div>
                             </div>
-                            <label className="mb-2 mt-5 block text-sm font-bold text-[#3D2924]">
-                                Profile Image URL
-                                <span className="ml-2 text-xs font-medium text-[#E85D04]">
-                                    (Optional)
-                                </span>
-                            </label>
-                            <input
-                                name="image"
-                                type="url"
-                                className="input h-12 w-full rounded-xl border border-[#EAD7C7] bg-[#FFFCF8] pl-3 text-gray-800 outline-none transition-all placeholder:text-gray-400 focus:border-[#C62828] focus:outline-none focus:ring-2 focus:ring-[#C62828]/10"
-                                placeholder="https://example.com/image.jpg"
-                            />
-                            <p className="mt-2 text-xs text-[#A38A7E]">
-                                You can skip this field and add a profile image later.
-                            </p>
-                            <label className="mb-2 mt-5 block text-sm font-bold text-[#3D2924]">
-                                Select Account Role
-                            </label>
-                            <select
-                                name="role"
-                                required
-                                defaultValue=""
-                                className="select h-12 w-full rounded-xl border border-[#EAD7C7] bg-[#FFFCF8] pl-3 text-gray-700 outline-none focus:border-[#C62828] focus:outline-none focus:ring-2 focus:ring-[#C62828]/10"
-                            >
-                                <option value="" disabled>
-                                    Choose your account type
-                                </option>
-                                <option value="customer">
-                                    customer
-                                </option>
-                                <option value="vendor">
-                                    vendor
-                                </option>
-                            </select>
-                            <p className="mt-2 text-xs text-[#A38A7E]">
-                                Select the account type that best describes you.
-                            </p>
+                            <div className="mb-4">
+                                <label
+                                    htmlFor="image"
+                                    className="mb-2 block text-sm font-bold text-[#3D2924]"
+                                >
+                                    Profile Image URL
+                                    <span className="ml-2 text-xs font-medium text-[#E85D04]">
+                                        (Optional)
+                                    </span>
+                                </label>
+                                <input
+                                    id="image"
+                                    name="image"
+                                    type="url"
+                                    placeholder="https://example.com/image.jpg"
+                                    className="h-12.5 w-full rounded-xl border border-[#EAD7C7] bg-white px-4 text-sm text-[#3D2924] outline-none transition-all placeholder:text-[#B7A59B] focus:border-[#C62828] focus:ring-4 focus:ring-[#C62828]/10"
+                                />
+                                <p className="mt-2 text-xs leading-5 text-[#A38A7E]">
+                                    You can add your profile image later.
+                                </p>
+                            </div>
+                            <div className="mb-6">
+                                <label
+                                    htmlFor="role"
+                                    className="mb-2 block text-sm font-bold text-[#3D2924]"
+                                >
+                                    Select Account Role
+                                </label>
+                                <select
+                                    id="role"
+                                    name="role"
+                                    required
+                                    defaultValue=""
+                                    className="h-12.5 w-full rounded-xl border border-[#EAD7C7] bg-white px-4 text-sm text-[#80675B] outline-none transition-all focus:border-[#C62828] focus:ring-4 focus:ring-[#C62828]/10"
+                                >
+                                    <option value="" disabled>
+                                        Choose your account type
+                                    </option>
+                                    <option value="customer">
+                                        Customer
+                                    </option>
+                                    <option value="vendor">
+                                        Vendor
+                                    </option>
+                                </select>
+                                <p className="mt-2 text-xs leading-5 text-[#A38A7E]">
+                                    Select the account type that best describes you.
+                                </p>
+                            </div>
                             <button
                                 type="submit"
-                                className="btn mt-7 h-12 w-full rounded-xl border-none bg-[#C62828] text-base font-bold text-white shadow-md shadow-red-900/10 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#8B1E1E] hover:shadow-lg"
+                                disabled={loading || googleLoading}
+                                className="flex h-13 w-full items-center justify-center gap-2 rounded-xl bg-[#C62828] px-5 text-sm font-extrabold text-white shadow-lg shadow-[#C62828]/15 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#8B1E1E] hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
                             >
-                                Create My Account
+                                {loading ? "Creating Account..." : "Create My Account"}
+                                {!loading && <ArrowRight size={18} />}
                             </button>
-                            <div className="divider my-6 text-xs font-semibold tracking-widest text-[#A38A7E]">
-                                OR CONTINUE WITH
+                            <div className="my-6 flex items-center gap-4">
+                                <div className="h-px flex-1 bg-[#EAD7C7]" />
+                                <span className="text-xs font-bold tracking-widest text-[#A38A7E]">
+                                    OR CONTINUE WITH
+                                </span>
+                                <div className="h-px flex-1 bg-[#EAD7C7]" />
                             </div>
                             <button
                                 type="button"
                                 onClick={handleGoogleSignIn}
-                                className="btn h-12 w-full rounded-xl border border-[#EAD7C7] bg-white text-sm font-bold text-[#3D2924] transition-all duration-300 hover:border-[#C62828] hover:bg-[#FFFCF8]"
+                                disabled={loading || googleLoading}
+                                className="flex h-12.5 w-full items-center justify-center gap-3 rounded-xl border border-[#EAD7C7] bg-white text-sm font-bold text-[#3D2924] transition-all duration-300 hover:border-[#C62828] hover:bg-[#FFF9F2] disabled:cursor-not-allowed disabled:opacity-60"
                             >
-                                <div className="flex justify-center items-center gap-3">
-                                    <Image
-                                        src={logo1}
-                                        height={20}
-                                        width={20}
-                                        alt="Google logo"
-                                    />
-                                    <p>Continue with Google</p>
-                                </div>
+                                <Image
+                                    src={logo1}
+                                    width={21}
+                                    height={21}
+                                    alt="Google logo"
+                                />
+                                {googleLoading
+                                    ? "Connecting..."
+                                    : "Continue with Google"}
+
                             </button>
-                            <div className="mt-8 border-t border-[#F2E6DC] pt-6 text-center">
-                                <p className="text-sm text-[#80675B]">
-                                    Already have an account?{" "}
-                                    <Link
-                                        href="/signin"
-                                        className="font-extrabold text-[#C62828] transition-colors hover:text-[#E85D04] hover:underline"
-                                    >
-                                        Sign In
-                                    </Link>
-                                </p>
-                            </div>
+                        </form>
+                        <div className="mt-7 border-t border-[#F0DDCD] pt-6 text-center">
+                            <p className="text-sm text-[#80675B]">
+                                Already have an account?{" "}
+                                <Link
+                                    href="/signin"
+                                    className="font-extrabold text-[#C62828] transition-colors hover:text-[#E85D04] hover:underline"
+                                >
+                                    Sign In
+                                </Link>
+                            </p>
                         </div>
-                    </fieldset>
-                </form>
-                <div className="mt-7 text-center">
-                    <Link
-                        href="/"
-                        className="text-sm font-bold text-[#8B1E1E] transition-colors hover:text-[#E85D04]"
-                    >
-                        ← Back to Home
-                    </Link>
-                </div>
+                        <div className="mt-5 text-center">
+                            <Link
+                                href="/"
+                                className="inline-flex items-center gap-2 text-sm font-bold text-[#8B1E1E] transition-colors hover:text-[#E85D04]"
+                            >
+                                <ArrowRight size={16} className="rotate-180" />
+                                Back to Homepage
+                            </Link>
+                        </div>
+                    </div>
+                </section>
             </div>
-        </div>
+        </main>
     );
 };
 export default SignUpPage;
