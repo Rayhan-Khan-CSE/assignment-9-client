@@ -1,9 +1,9 @@
 
-
 export default function Home() {
-  return 
-  <>
-  Hi
-  </>
+  return (
+        <div>
+            Homepage
+        </div>
+    );
     
 }
