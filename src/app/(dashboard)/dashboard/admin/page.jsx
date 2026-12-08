@@ -1,10 +1,11 @@
 import React from 'react';
 
-const page = () => {
+const AdminPage = () => {
     return (
         <div>
-            Hi
+            Admin Page
         </div>
     );
 };
-export default page;
+
+export default AdminPage;

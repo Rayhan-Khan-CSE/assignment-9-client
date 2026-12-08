@@ -24,12 +24,11 @@ const SignUpPage = () => {
     const onSubmit = async (e) => {
         e.preventDefault();
         const formData = new FormData(e.currentTarget);
-        const user = Object.fromEntries(formData.entries());
-        const name = String(user.name || "").trim();
-        const email = String(user.email || "").trim();
-        const password = String(user.password || "");
-        const image = String(user.image || "").trim();
-        const role = String(user.role || "");
+        const name = String(formData.get("name") || "").trim();
+        const email = String(formData.get("email") || "").trim();
+        const password = String(formData.get("password") || "");
+        const imageFile = formData.get("image");
+        const role = String(formData.get("role") || "");
         if (!name || !email || !password || !role) {
             toast.error("Please fill in all required fields!");
             return;
@@ -50,28 +49,64 @@ const SignUpPage = () => {
             toast.error("Please select a valid account role!");
             return;
         }
+        if (imageFile && imageFile.size > 0) {
+            const allowedTypes = [
+                "image/jpeg",
+                "image/png",
+                "image/webp",
+            ];
+            if (!allowedTypes.includes(imageFile.type)) {
+                toast.error("Only JPG, PNG and WEBP images are allowed!");
+                return;
+            }
+            if (imageFile.size > 5 * 1024 * 1024) {
+                toast.error("Image size must be less than 5 MB!");
+                return;
+            }
+        }
         try {
             setLoading(true);
+            let imageUrl = "";
+            if (imageFile && imageFile.size > 0) {
+                const uploadFormData = new FormData();
+                uploadFormData.append("image", imageFile);
+                const uploadResponse = await fetch(
+                    "/api/upload-image",
+                    {
+                        method: "POST",
+                        body: uploadFormData,
+                    }
+                );
+                const uploadResult = await uploadResponse.json();
+                if (!uploadResponse.ok || !uploadResult.success) {
+                    toast.error(
+                        uploadResult.message || "Image upload failed!"
+                    );
+                    return;
+                }
+                imageUrl = uploadResult.imageUrl;
+            }
             const { data, error } = await signUp.email({
                 name,
                 email,
                 password,
-                image: image || undefined,
+                image: imageUrl || undefined,
                 role,
             });
             if (error) {
                 toast.error(
-                    error.message || "Unable to create account. Please try again."
+                    error.message || "Unable to create account!"
                 );
                 return;
             }
             if (data) {
                 toast.success("Account created successfully!");
+
                 router.push("/signin");
             }
         } catch (error) {
-            toast.error("Something went wrong. Please try again.");
-            console.error(error);
+            console.error("Signup error:", error);
+            toast.error("Something went wrong. Please try again!");
         } finally {
             setLoading(false);
         }
@@ -294,25 +329,27 @@ const SignUpPage = () => {
                                 </div>
                             </div>
                             <div className="mb-4">
-                                <label
-                                    htmlFor="image"
-                                    className="mb-2 block text-sm font-bold text-[#3D2924]"
-                                >
-                                    Profile Image URL
-                                    <span className="ml-2 text-xs font-medium text-[#E85D04]">
-                                        (Optional)
-                                    </span>
-                                </label>
-                                <input
-                                    id="image"
-                                    name="image"
-                                    type="url"
-                                    placeholder="https://example.com/image.jpg"
-                                    className="h-12.5 w-full rounded-xl border border-[#EAD7C7] bg-white px-4 text-sm text-[#3D2924] outline-none transition-all placeholder:text-[#B7A59B] focus:border-[#C62828] focus:ring-4 focus:ring-[#C62828]/10"
-                                />
-                                <p className="mt-2 text-xs leading-5 text-[#A38A7E]">
-                                    You can add your profile image later.
-                                </p>
+                                <div className="mb-4">
+                                    <label
+                                        htmlFor="image"
+                                        className="mb-2 block text-sm font-bold text-[#3D2924]"
+                                    >
+                                        Profile Picture
+                                        <span className="ml-2 text-xs font-medium text-[#E85D04]">
+                                            (Optional)
+                                        </span>
+                                    </label>
+                                    <input
+                                        id="image"
+                                        name="image"
+                                        type="file"
+                                        accept="image/png,image/jpeg,image/webp"
+                                        className="h-12.5 w-full rounded-xl border border-[#EAD7C7] bg-white px-3 py-2 text-sm text-[#3D2924] file:mr-3 file:rounded-lg file:border-0 file:bg-[#FCE9DC] file:px-3 file:py-1 file:font-semibold file:text-[#C62828]"
+                                    />
+                                    <p className="mt-2 text-xs leading-5 text-[#A38A7E]">
+                                        Upload JPG, PNG or WEBP. Maximum size 5 MB.
+                                    </p>
+                                </div>
                             </div>
                             <div className="mb-6">
                                 <label

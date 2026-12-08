@@ -105,7 +105,7 @@ const UserDetails = () => {
                                 </div>
                                 <div className="space-y-1 p-2.5">
                                     <Link
-                                        href="/dashboard"
+                                        href= {`/dashboard/${user?.role || "customer"}`}
                                         onClick={closeDropdown}
                                         className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-[#765B50] transition-all duration-200 hover:bg-[#FCE9DC] hover:text-[#C62828]"
                                     >

@@ -35,7 +35,7 @@ const navigationByRole = {
     customer: {
         label: "Customer Dashboard",
         items: [
-            { title: "Overview", href: "/dashboard", icon: LayoutDashboard },
+            { title: "Overview", href: "/dashboard/customer", icon: LayoutDashboard },
             { title: "My Orders", href: "/dashboard/orders", icon: ReceiptText },
             { title: "Profile Settings", href: "/dashboard/profile", icon: UserRound },
         ],
@@ -43,7 +43,7 @@ const navigationByRole = {
     vendor: {
         label: "Vendor Dashboard",
         items: [
-            { title: "Overview", href: "/dashboard", icon: LayoutDashboard },
+            { title: "Overview", href: "/dashboard/vendor", icon: LayoutDashboard },
             { title: "My Menu Items", href: "/dashboard/menu", icon: UtensilsCrossed },
             { title: "Add Menu Item", href: "/dashboard/menu/add", icon: Pizza },
             { title: "Customer Orders", href: "/dashboard/orders", icon: ClipboardList },
@@ -54,16 +54,13 @@ const navigationByRole = {
     admin: {
         label: "Admin Dashboard",
         items: [
-            { title: "Overview", href: "/dashboard", icon: LayoutDashboard },
+            { title: "Overview", href: "/dashboard/admin", icon: LayoutDashboard },
             { title: "Manage Users", href: "/dashboard/users", icon: Users },
             { title: "Manage Menu Items", href: "/dashboard/menu", icon: UtensilsCrossed },
             { title: "Transactions", href: "/dashboard/transactions", icon: ReceiptText },
         ],
     },
 };
-const shopItems = [
-    { title: "Browse Menu", href: "/menu", icon: Pizza },
-];
 function isActive(pathname, href) {
     if (href === "/dashboard") {
         return pathname === "/dashboard";
@@ -146,8 +143,6 @@ const DashboardSidebar = () => {
                     items={roleNavigation.items}
                     pathname={pathname}
                 />
-                <SidebarSeparator />
-                <NavSection label="Shop" items={shopItems} pathname={pathname} />
             </SidebarContent>
             <SidebarFooter className="border-t border-sidebar-border">
                 {user && (
