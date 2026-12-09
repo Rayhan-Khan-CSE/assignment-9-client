@@ -36,28 +36,28 @@ const navigationByRole = {
         label: "Customer Dashboard",
         items: [
             { title: "Overview", href: "/dashboard/customer", icon: LayoutDashboard },
-            { title: "My Orders", href: "/dashboard/orders", icon: ReceiptText },
-            { title: "Profile Settings", href: "/dashboard/profile", icon: UserRound },
+            { title: "My Orders", href: "/dashboard/customer/orders", icon: ReceiptText },
+            { title: "Profile Settings", href: "/dashboard/customer/profile", icon: UserRound },
         ],
     },
     vendor: {
         label: "Vendor Dashboard",
         items: [
             { title: "Overview", href: "/dashboard/vendor", icon: LayoutDashboard },
-            { title: "My Menu Items", href: "/dashboard/menu", icon: UtensilsCrossed },
-            { title: "Add Menu Item", href: "/dashboard/menu/add", icon: Pizza },
-            { title: "Customer Orders", href: "/dashboard/orders", icon: ClipboardList },
-            { title: "Subscription", href: "/dashboard/subscription", icon: ReceiptText },
-            { title: "Profile Settings", href: "/dashboard/profile", icon: UserRound },
+            { title: "My Menu Items", href: "/dashboard/vendor/menu", icon: UtensilsCrossed },
+            { title: "Add Menu Item", href: "/dashboard/vendor/menu/add", icon: Pizza },
+            { title: "Customer Orders", href: "/dashboard/vendor/orders", icon: ClipboardList },
+            { title: "Subscription", href: "/dashboard/vendor/subscription", icon: ReceiptText },
+            { title: "Profile Settings", href: "/dashboard/vendor/profile", icon: UserRound },
         ],
     },
     admin: {
         label: "Admin Dashboard",
         items: [
             { title: "Overview", href: "/dashboard/admin", icon: LayoutDashboard },
-            { title: "Manage Users", href: "/dashboard/users", icon: Users },
-            { title: "Manage Menu Items", href: "/dashboard/menu", icon: UtensilsCrossed },
-            { title: "Transactions", href: "/dashboard/transactions", icon: ReceiptText },
+            { title: "Manage Users", href: "/dashboard/admin/users", icon: Users },
+            { title: "Manage Menu Items", href: "/dashboard/admin/menu", icon: UtensilsCrossed },
+            { title: "Transactions", href: "/dashboard/admin/transactions", icon: ReceiptText },
         ],
     },
 };
