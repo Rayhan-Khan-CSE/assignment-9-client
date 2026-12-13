@@ -1,9 +1,10 @@
+import ProfileSettings from '@/components/dashboard/ProfileSettings';
 import React from 'react';
 
 const ProfileSettingsPage = () => {
     return (
         <div>
-            Vendor profile settings page
+            <ProfileSettings/>
         </div>
     );
 };
