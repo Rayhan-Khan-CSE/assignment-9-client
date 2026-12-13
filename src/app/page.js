@@ -1,4 +1,5 @@
 import Banner from "@/components/shared/Banner";
+import HowPizzaHubWorks from "@/components/shared/HowPizzaHubWorks";
 import WhyChoosePizzaHub from "@/components/shared/WhyChoosePizzaHub";
 
 export default function Home() {
@@ -6,6 +7,7 @@ export default function Home() {
         <div>
             <Banner />
              <WhyChoosePizzaHub />
+              <HowPizzaHubWorks />
         </div>
     );
     
