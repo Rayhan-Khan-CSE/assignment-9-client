@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import {
     ShoppingBag,
@@ -9,7 +9,6 @@ import {
     MapPin,
     Loader2,
     XCircle,
-    RefreshCw,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { toast } from "react-toastify";
@@ -19,42 +18,62 @@ const MyOrders = () => {
     const [loading, setLoading] = useState(true);
     const [cancellingId, setCancellingId] = useState(null);
 
-    useEffect(() => {
-    let ignore = false;
-
-    const loadOrders = async () => {
+    // Fetch Orders
+    const fetchOrders = async () => {
         try {
             const result = await apiFetch("/customer/orders");
 
-            if (!ignore) {
-                setOrders(result.data || []);
-            }
+            setOrders(
+                Array.isArray(result)
+                    ? result
+                    : Array.isArray(result.data)
+                        ? result.data
+                        : []
+            );
         } catch (error) {
-            if (!ignore) {
-                toast.error(error.message);
-            }
+            toast.error(error.message || "Failed to load orders!");
         } finally {
-            if (!ignore) {
-                setLoading(false);
-            }
+            setLoading(false);
         }
     };
 
-    loadOrders();
+    // Load Orders Initially
+    useEffect(() => {
+        let ignore = false;
 
-    return () => {
-        ignore = true;
-    };
-}, []);
+        const loadOrders = async () => {
+            try {
+                const result = await apiFetch("/customer/orders");
 
-    // Cancel Pending Order
+                if (!ignore) {
+                    setOrders(
+                        Array.isArray(result)
+                            ? result
+                            : Array.isArray(result.data)
+                                ? result.data
+                                : []
+                    );
+                }
+            } catch (error) {
+                if (!ignore) {
+                    toast.error(error.message || "Failed to load orders!");
+                }
+            } finally {
+                if (!ignore) {
+                    setLoading(false);
+                }
+            }
+        };
+
+        loadOrders();
+
+        return () => {
+            ignore = true;
+        };
+    }, []);
+
+    // Cancel Order
     const handleCancel = async (id) => {
-        const confirmed = window.confirm(
-            "Are you sure you want to cancel this order?"
-        );
-
-        if (!confirmed) return;
-
         try {
             setCancellingId(id);
 
@@ -65,18 +84,21 @@ const MyOrders = () => {
                 }
             );
 
-            toast.success(result.message);
+            toast.success(
+                result.message || "Order cancelled successfully!"
+            );
 
-            // Refresh orders after cancellation
+            // Automatically refresh orders
             await fetchOrders();
 
         } catch (error) {
-            toast.error(error.message);
+            toast.error(error.message || "Failed to cancel order!");
         } finally {
             setCancellingId(null);
         }
     };
 
+    // Status Styles
     const getStatusStyle = (status) => {
         const styles = {
             Pending: "bg-orange-100 text-orange-700",
@@ -88,6 +110,7 @@ const MyOrders = () => {
         return styles[status] || "bg-gray-100 text-gray-700";
     };
 
+    // Loading State
     if (loading) {
         return (
             <div className="flex min-h-75 items-center justify-center">
@@ -103,29 +126,14 @@ const MyOrders = () => {
         <div className="space-y-6">
 
             {/* Header */}
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h1 className="text-2xl font-bold text-[#8B1E1E]">
+                    My Orders
+                </h1>
 
-                <div>
-                    <h1 className="text-2xl font-bold text-[#8B1E1E]">
-                        My Orders
-                    </h1>
-
-                    <p className="mt-2 text-sm text-[#80675B]">
-                        View and manage all your pizza orders.
-                    </p>
-                </div>
-
-                <button
-                    onClick={() => {
-                        setLoading(true);
-                        fetchOrders();
-                    }}
-                    className="flex items-center gap-2 rounded-xl border border-[#F0DDCD] bg-[#FFFCF8] px-4 py-2 text-sm font-medium text-[#8B1E1E] hover:bg-[#FCE9DC]"
-                >
-                    <RefreshCw size={16} />
-                    Refresh
-                </button>
-
+                <p className="mt-2 text-sm text-[#80675B]">
+                    View and manage all your pizza orders.
+                </p>
             </div>
 
             {/* Orders */}
@@ -163,16 +171,18 @@ const MyOrders = () => {
                             <div className="flex gap-4 p-5">
 
                                 <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-[#FCE9DC]">
+
                                     {order.itemImage && (
                                         <Image
                                             src={order.itemImage}
-                                            alt={order.itemName}
+                                            alt={order.itemName || "Pizza"}
                                             fill
                                             unoptimized
                                             sizes="96px"
                                             className="object-cover"
                                         />
                                     )}
+
                                 </div>
 
                                 <div className="min-w-0 flex-1">
@@ -189,7 +199,9 @@ const MyOrders = () => {
                                         ৳{order.itemPrice}
                                     </p>
 
-                                    <span className={`mt-2 inline-block rounded-full px-3 py-1 text-xs font-semibold ${getStatusStyle(order.status)}`}>
+                                    <span
+                                        className={`mt-2 inline-block rounded-full px-3 py-1 text-xs font-semibold ${getStatusStyle(order.status)}`}
+                                    >
                                         {order.status}
                                     </span>
 
@@ -197,17 +209,24 @@ const MyOrders = () => {
 
                             </div>
 
+                            {/* Order Details */}
                             <div className="border-t border-[#F0DDCD] p-5">
 
                                 <div className="space-y-3 text-sm text-[#765B50]">
 
                                     <p className="flex items-start gap-2">
-                                        <CalendarDays size={17} className="shrink-0 text-[#C62828]" />
+                                        <CalendarDays
+                                            size={17}
+                                            className="shrink-0 text-[#C62828]"
+                                        />
                                         Delivery: {order.deliveryDate}
                                     </p>
 
                                     <p className="flex items-start gap-2">
-                                        <MapPin size={17} className="shrink-0 text-[#C62828]" />
+                                        <MapPin
+                                            size={17}
+                                            className="shrink-0 text-[#C62828]"
+                                        />
                                         Address: {order.deliveryAddress}
                                     </p>
 
@@ -234,7 +253,10 @@ const MyOrders = () => {
                                     >
 
                                         {cancellingId === order._id ? (
-                                            <Loader2 size={17} className="animate-spin" />
+                                            <Loader2
+                                                size={17}
+                                                className="animate-spin"
+                                            />
                                         ) : (
                                             <XCircle size={17} />
                                         )}

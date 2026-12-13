@@ -1,11 +1,495 @@
-import React from 'react';
 
-const BrowseMenuItems = () => {
+"use client";
+
+import { Suspense, useEffect, useState } from "react";
+import { useParams } from "next/navigation";
+import Image from "next/image";
+import Link from "next/link";
+import { useSession } from "@/lib/auth-client";
+import { apiFetch } from "@/lib/api";
+import {
+    MapPin,
+    Store,
+    Pizza,
+    ShoppingCart,
+    ArrowLeft,
+    ShieldCheck,
+    Loader2,
+} from "lucide-react";
+
+const MenuDetailsContent = () => {
+    const { id } = useParams();
+
+    const { data: session, isPending: sessionLoading } = useSession();
+    const user = session?.user;
+
+    const [item, setItem] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+
+    const [selectedImage, setSelectedImage] = useState("");
+
+    const [deliveryDate, setDeliveryDate] = useState("");
+    const [deliveryAddress, setDeliveryAddress] = useState("");
+    const [message, setMessage] = useState("");
+
+    const [ordering, setOrdering] = useState(false);
+    const [success, setSuccess] = useState("");
+    const [orderError, setOrderError] = useState("");
+
+    // Fetch menu item
+    useEffect(() => {
+        if (!id) return;
+
+        let ignore = false;
+
+        const fetchMenuItem = async () => {
+            try {
+                const result = await apiFetch("/menuItems");
+
+                if (!ignore) {
+                    const foundItem = Array.isArray(result)
+                        ? result.find((menuItem) => menuItem._id === id)
+                        : null;
+
+                    if (foundItem) {
+                        setItem(foundItem);
+
+                        const itemImages = [
+                            ...(Array.isArray(foundItem.images)
+                                ? foundItem.images
+                                : []),
+                            foundItem.image,
+                        ].filter(Boolean);
+
+                        setSelectedImage(itemImages[0] || "");
+                    } else {
+                        setError(
+                            "This menu item was not found or is no longer available."
+                        );
+                    }
+                }
+            } catch (error) {
+                console.error("Menu details error:", error);
+
+                if (!ignore) {
+                    setError(
+                        "Unable to load menu details. Please try again later."
+                    );
+                }
+            } finally {
+                if (!ignore) {
+                    setLoading(false);
+                }
+            }
+        };
+
+        fetchMenuItem();
+
+        return () => {
+            ignore = true;
+        };
+    }, [id]);
+
+    // Get all item images
+    const images = item
+        ? [
+              ...(Array.isArray(item.images) ? item.images : []),
+              item.image,
+          ].filter(Boolean).filter(
+              (image, index, array) => array.indexOf(image) === index
+          )
+        : [];
+
+    // User role checking
+    const isLoggedIn = !!user;
+    const isCustomer = user?.role === "customer";
+    const isVendor = user?.role === "vendor";
+    const isAdmin = user?.role === "admin";
+
+    const isOwnItem = isVendor && item?.vendorId === user?.id;
+
+    const canOrder =
+        isLoggedIn &&
+        isCustomer &&
+        item?.status === "Approved" &&
+        item?.isAvailable === true;
+
+    // Place order
+    const handleOrder = async (e) => {
+        e.preventDefault();
+
+        setSuccess("");
+        setOrderError("");
+
+        if (!isLoggedIn) {
+            setOrderError("Please sign in to place an order.");
+            return;
+        }
+
+        if (!isCustomer) {
+            setOrderError(
+                "Only customers can place orders. Vendors and admins cannot order."
+            );
+            return;
+        }
+
+        if (isOwnItem) {
+            setOrderError("You cannot order your own menu items.");
+            return;
+        }
+
+        if (
+            item.status !== "Approved" ||
+            item.isAvailable !== true
+        ) {
+            setOrderError("This menu item is not available for ordering.");
+            return;
+        }
+
+        if (!deliveryDate || !deliveryAddress.trim()) {
+            setOrderError("Please provide delivery date and address.");
+            return;
+        }
+
+        try {
+            setOrdering(true);
+
+            await apiFetch("/customer/orders", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    itemId: item._id,
+                    deliveryDate,
+                    deliveryAddress: deliveryAddress.trim(),
+                    message: message.trim(),
+                }),
+            });
+
+            setSuccess("Your order has been placed successfully!");
+
+            setDeliveryDate("");
+            setDeliveryAddress("");
+            setMessage("");
+        } catch (error) {
+            console.error("Order error:", error);
+            setOrderError(error.message || "Failed to place your order.");
+        } finally {
+            setOrdering(false);
+        }
+    };
+
+    // Loading State
+    if (loading || sessionLoading) {
+        return (
+            <div className="flex min-h-[70vh] items-center justify-center bg-[#FFF9F2]">
+                <Loader2 className="h-10 w-10 animate-spin text-[#C62828]" />
+            </div>
+        );
+    }
+
+    // Error State
+    if (error || !item) {
+        return (
+            <section className="flex min-h-[70vh] items-center justify-center bg-[#FFF9F2] px-5">
+                <div className="w-full max-w-lg rounded-2xl border border-[#F0DDCD] bg-[#FFFCF8] p-8 text-center">
+                    <Pizza className="mx-auto mb-4 h-14 w-14 text-[#C62828]" />
+
+                    <h1 className="text-2xl font-bold text-[#8B1E1E]">
+                        Menu Item Not Found
+                    </h1>
+
+                    <p className="mt-3 text-[#765B50]">
+                        {error || "This menu item is not available."}
+                    </p>
+
+                    <Link
+                        href="/menu"
+                        className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#C62828] px-6 py-3 font-semibold text-white hover:bg-[#8B1E1E]"
+                    >
+                        <ArrowLeft size={18} />
+                        Back to Menu
+                    </Link>
+                </div>
+            </section>
+        );
+    }
+
     return (
-        <div>
-            Hi
-        </div>
+        <section className="min-h-screen bg-[#FFF9F2] px-5 py-12 md:px-8 md:py-16">
+            <div className="mx-auto max-w-7xl">
+
+                {/* Back Button */}
+                <Link
+                    href="/menu"
+                    className="mb-8 inline-flex items-center gap-2 font-semibold text-[#C62828] hover:text-[#8B1E1E]"
+                >
+                    <ArrowLeft size={19} />
+                    Back to Menu
+                </Link>
+
+                <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-14">
+
+                    {/* Left Side: Images */}
+                    <div>
+                        <div className="relative h-75 overflow-hidden rounded-2xl border border-[#F0DDCD] bg-[#FCE9DC] sm:h-100 lg:h-120">
+                            {selectedImage ? (
+                                <Image
+                                    src={selectedImage}
+                                    alt={item.name}
+                                    fill
+                                    unoptimized
+                                    priority
+                                    sizes="(max-width: 1024px) 100vw, 50vw"
+                                    className="object-cover"
+                                />
+                            ) : (
+                                <div className="flex h-full items-center justify-center">
+                                    <Pizza
+                                        size={90}
+                                        className="text-[#C62828]"
+                                    />
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Image Gallery */}
+                        {images.length > 1 && (
+                            <div className="mt-4 grid grid-cols-4 gap-3 sm:grid-cols-5">
+                                {images.map((image, index) => (
+                                    <button
+                                        key={index}
+                                        onClick={() => setSelectedImage(image)}
+                                        className={`relative h-20 overflow-hidden rounded-xl border-2 transition sm:h-24 ${
+                                            selectedImage === image
+                                                ? "border-[#C62828]"
+                                                : "border-[#F0DDCD]"
+                                        }`}
+                                        aria-label={`View image ${index + 1}`}
+                                    >
+                                        <Image
+                                            src={image}
+                                            alt={`${item.name} image ${index + 1}`}
+                                            fill
+                                            unoptimized
+                                            sizes="120px"
+                                            className="object-cover"
+                                        />
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Right Side: Item Information */}
+                    <div>
+                        <span className="inline-block rounded-full bg-[#FCE9DC] px-4 py-2 text-sm font-semibold text-[#C62828]">
+                            {item.category}
+                        </span>
+
+                        <h1 className="mt-5 text-3xl font-extrabold leading-tight text-[#8B1E1E] sm:text-4xl lg:text-5xl">
+                            {item.name}
+                        </h1>
+
+                        <p className="mt-5 text-3xl font-extrabold text-[#F07818]">
+                            ৳{Number(item.price).toFixed(2)}
+                        </p>
+
+                        {/* Description */}
+                        <div className="mt-7">
+                            <h2 className="text-xl font-bold text-[#3D2924]">
+                                About This Item
+                            </h2>
+
+                            <p className="mt-3 whitespace-pre-line text-base leading-8 text-[#765B50]">
+                                {item.description || "No description available."}
+                            </p>
+                        </div>
+
+                        {/* Location */}
+                        <div className="mt-7 flex items-start gap-3 border-t border-[#F0DDCD] pt-6">
+                            <MapPin className="mt-1 shrink-0 text-[#C62828]" size={21} />
+
+                            <div>
+                                <h3 className="font-bold text-[#8B1E1E]">
+                                    Location
+                                </h3>
+                                <p className="mt-1 text-[#765B50]">
+                                    {item.location || "Location not provided"}
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Vendor Information */}
+                        <div className="mt-5 flex items-start gap-3 border-t border-[#F0DDCD] pt-6">
+                            <Store className="mt-1 shrink-0 text-[#C62828]" size={21} />
+
+                            <div>
+                                <h3 className="font-bold text-[#8B1E1E]">
+                                    Vendor Information
+                                </h3>
+                                <p className="mt-1 text-[#765B50]">
+                                    {item.vendorName || "PizzaHub Vendor"}
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Order Section */}
+                        <div className="mt-8 rounded-2xl border border-[#F0DDCD] bg-[#FFFCF8] p-5 sm:p-7">
+
+                            <h2 className="text-xl font-bold text-[#8B1E1E]">
+                                Place Your Order
+                            </h2>
+
+                            {/* Not Logged In */}
+                            {!isLoggedIn && (
+                                <div className="mt-5">
+                                    <p className="text-sm leading-7 text-[#765B50]">
+                                        Please sign in with your customer account to order this item.
+                                    </p>
+
+                                    <Link
+                                        href="/signin"
+                                        className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#C62828] px-5 py-3 font-semibold text-white hover:bg-[#8B1E1E]"
+                                    >
+                                        Sign In to Order
+                                        <ArrowLeft size={18} />
+                                    </Link>
+                                </div>
+                            )}
+
+                            {/* Admin */}
+                            {isAdmin && (
+                                <p className="mt-4 rounded-xl bg-[#FCE9DC] p-4 text-sm text-[#8B1E1E]">
+                                    Admin accounts cannot place customer orders.
+                                </p>
+                            )}
+
+                            {/* Vendor */}
+                            {isVendor && (
+                                <p className="mt-4 rounded-xl bg-[#FCE9DC] p-4 text-sm text-[#8B1E1E]">
+                                    {isOwnItem
+                                        ? "You cannot order your own menu items."
+                                        : "Vendor accounts cannot place customer orders."}
+                                </p>
+                            )}
+
+                            {/* Item Unavailable */}
+                            {isCustomer && !canOrder && (
+                                <p className="mt-4 rounded-xl bg-[#FCE9DC] p-4 text-sm text-[#8B1E1E]">
+                                    This menu item is currently unavailable for ordering.
+                                </p>
+                            )}
+
+                            {/* Customer Order Form */}
+                            {canOrder && (
+                                <form
+                                    onSubmit={handleOrder}
+                                    className="mt-5 space-y-5"
+                                >
+                                    <div>
+                                        <label className="mb-2 block text-sm font-semibold text-[#3D2924]">
+                                            Delivery Date *
+                                        </label>
+
+                                        <input
+                                            type="date"
+                                            value={deliveryDate}
+                                            onChange={(e) => setDeliveryDate(e.target.value)}
+                                            min={new Date().toLocaleDateString("en-CA")}
+                                            required
+                                            className="w-full rounded-xl border border-[#EAD7C7] bg-white px-4 py-3 text-[#3D2924] outline-none focus:border-[#C62828] focus:ring-2 focus:ring-[#C62828]/10"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label className="mb-2 block text-sm font-semibold text-[#3D2924]">
+                                            Delivery Address *
+                                        </label>
+
+                                        <textarea
+                                            value={deliveryAddress}
+                                            onChange={(e) => setDeliveryAddress(e.target.value)}
+                                            rows={3}
+                                            required
+                                            placeholder="Enter your complete delivery address"
+                                            className="w-full resize-none rounded-xl border border-[#EAD7C7] bg-white px-4 py-3 text-[#3D2924] outline-none focus:border-[#C62828] focus:ring-2 focus:ring-[#C62828]/10"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label className="mb-2 block text-sm font-semibold text-[#3D2924]">
+                                            Additional Message (Optional)
+                                        </label>
+
+                                        <textarea
+                                            value={message}
+                                            onChange={(e) => setMessage(e.target.value)}
+                                            rows={2}
+                                            placeholder="Any special instructions?"
+                                            className="w-full resize-none rounded-xl border border-[#EAD7C7] bg-white px-4 py-3 text-[#3D2924] outline-none focus:border-[#C62828] focus:ring-2 focus:ring-[#C62828]/10"
+                                        />
+                                    </div>
+
+                                    {orderError && (
+                                        <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
+                                            {orderError}
+                                        </p>
+                                    )}
+
+                                    {success && (
+                                        <p className="rounded-lg bg-green-50 p-3 text-sm text-green-700">
+                                            {success}
+                                        </p>
+                                    )}
+
+                                    <button
+                                        type="submit"
+                                        disabled={ordering}
+                                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#C62828] px-5 py-3.5 font-bold text-white transition-colors hover:bg-[#8B1E1E] disabled:cursor-not-allowed disabled:opacity-60"
+                                    >
+                                        {ordering ? (
+                                            <>
+                                                <Loader2 size={20} className="animate-spin" />
+                                                Placing Order...
+                                            </>
+                                        ) : (
+                                            <>
+                                                <ShoppingCart size={20} />
+                                                Order Now
+                                            </>
+                                        )}
+                                    </button>
+
+                                    <p className="flex items-center justify-center gap-2 text-xs text-[#765B50]">
+                                        <ShieldCheck size={16} />
+                                        Secure ordering through PizzaHub
+                                    </p>
+                                </form>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
     );
 };
 
-export default BrowseMenuItems;
+// Suspense Boundary
+const MenuDetailsPage = () => {
+    return (
+        <Suspense
+            fallback={
+                <div className="flex min-h-[70vh] items-center justify-center bg-[#FFF9F2]">
+                    <Loader2 className="h-10 w-10 animate-spin text-[#C62828]" />
+                </div>
+            }
+        >
+            <MenuDetailsContent />
+        </Suspense>
+    );
+};
+
+export default MenuDetailsPage;
