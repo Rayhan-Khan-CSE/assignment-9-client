@@ -110,11 +110,12 @@ const AddMenuItemPage = () => {
                             Select category
                         </option>
 
-                        <option value="Pizza">Pizza</option>
-                        <option value="Burger">Burger</option>
-                        <option value="Pasta">Pasta</option>
-                        <option value="Drinks">Drinks</option>
-                        <option value="Others">Others</option>
+                        <option value="Classic Pizzas">Classic Pizzas</option>
+                        <option value="Vegetarian Pizzas">Vegetarian Pizzas</option>
+                        <option value="Meat Lovers">Meat Lovers</option>
+                        <option value="Specialty / Gourmet Pizzas">Specialty / Gourmet Pizzas</option>
+                        <option value="Sides & Appetizers">Sides & Appetizers</option>
+                        <option value="Beverages & Desserts">Beverages & Desserts</option>
                     </select>
                 </div>
 
