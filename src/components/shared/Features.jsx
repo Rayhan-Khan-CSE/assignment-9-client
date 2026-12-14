@@ -11,7 +11,6 @@ import {
     Pizza,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
-
 const FeaturedMenuItems = () => {
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
