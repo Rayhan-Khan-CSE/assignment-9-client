@@ -29,7 +29,6 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
     SidebarRail,
-    SidebarSeparator,
 } from "@/components/ui/sidebar";
 const navigationByRole = {
     customer: {
@@ -62,10 +61,7 @@ const navigationByRole = {
     },
 };
 function isActive(pathname, href) {
-    if (href === "/dashboard") {
-        return pathname === "/dashboard";
-    }
-    return pathname === href || pathname.startsWith(`${href}/`);
+    return pathname === href;
 }
 function NavSection({ label, items, pathname }) {
     return (

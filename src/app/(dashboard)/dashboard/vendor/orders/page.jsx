@@ -105,7 +105,7 @@ const OrdersPage = () => {
                             <div className="flex items-center justify-between gap-3">
 
                                 <h3 className="font-bold text-[#8B1E1E]">
-                                    {order.item?.name || "Menu Item"}
+                                    {order.itemName || "Menu Item"}
                                 </h3>
 
                                 <span className="rounded-full bg-orange-100 px-3 py-1 text-xs font-bold text-orange-700">
@@ -118,17 +118,17 @@ const OrdersPage = () => {
 
                                 <p>
                                     <strong>Customer:</strong>{" "}
-                                    {order.customer?.name}
+                                    {order.customerName || "Name not found"}
                                 </p>
 
                                 <p>
                                     <strong>Email:</strong>{" "}
-                                    {order.customer?.email}
+                                    {order.customerEmail || "Email not found"}
                                 </p>
 
                                 <p>
                                     <strong>Item Price:</strong>{" "}
-                                    ৳{order.item?.price}
+                                    ৳{order.itemPrice ?? 0}
                                 </p>
 
                                 <p>
@@ -143,7 +143,7 @@ const OrdersPage = () => {
 
                                 <p>
                                     <strong>Message:</strong>{" "}
-                                    {order.customerMessage || "No message"}
+                                    {order.message || "No message"}
                                 </p>
 
                             </div>
