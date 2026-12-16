@@ -13,21 +13,28 @@ export const auth = betterAuth({
 
   user: {
     additionalFields: {
-        role: {
-            type: ["customer", "vendor", "admin"],
-            required: false,
-            defaultValue: "customer",
-            input: true,
-        },
+      role: {
+        type: ["customer", "vendor", "admin"],
+        required: false,
+        defaultValue: "customer",
+        input: true,
+      },
 
-        isBlocked: {
-            type: "boolean",
-            required: false,
-            defaultValue: false,
-            input: false,
-        },
+      premium: {
+        type: "boolean",
+        required: false,
+        defaultValue: false,
+        input: false,
+      },
+
+      isBlocked: {
+        type: "boolean",
+        required: false,
+        defaultValue: false,
+        input: false,
+      },
     },
-},
+  },
 
   emailAndPassword: {
     enabled: true,

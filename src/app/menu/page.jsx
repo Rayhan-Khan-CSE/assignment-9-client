@@ -5,10 +5,19 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { MapPin, Store, ArrowRight, Pizza } from "lucide-react";
+import {
+    MapPin,
+    Store,
+    ArrowRight,
+    Pizza,
+    Crown,
+    Sparkles,
+} from "lucide-react";
 import { apiFetch } from "@/lib/api";
 
-// Menu Content
+// ======================================
+// MENU CONTENT
+// ======================================
 const MenuContent = () => {
     const searchParams = useSearchParams();
 
@@ -33,7 +42,9 @@ const MenuContent = () => {
                 console.error("Menu fetch error:", error);
 
                 if (!ignore) {
-                    setError("Unable to load menu items. Please try again later.");
+                    setError(
+                        "Unable to load menu items. Please try again later."
+                    );
                 }
             } finally {
                 if (!ignore) {
@@ -70,13 +81,13 @@ const MenuContent = () => {
 
                     <h1 className="text-3xl font-extrabold text-[#8B1E1E] sm:text-4xl lg:text-5xl">
                         {selectedCategory ? (
-                            <>
-                                {selectedCategory}
-                            </>
+                            selectedCategory
                         ) : (
                             <>
                                 All Menu{" "}
-                                <span className="text-[#F07818]">Items</span>
+                                <span className="text-[#F07818]">
+                                    Items
+                                </span>
                             </>
                         )}
                     </h1>
@@ -157,7 +168,11 @@ const MenuContent = () => {
                             {filteredItems.map((item) => (
                                 <div
                                     key={item._id}
-                                    className="group overflow-hidden rounded-2xl border border-[#F0DDCD] bg-[#FFFCF8] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#8B1E1E]/10"
+                                    className={`group overflow-hidden rounded-2xl border bg-[#FFFCF8] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#8B1E1E]/10 ${
+                                        item.isPremium
+                                            ? "border-[#F07818]"
+                                            : "border-[#F0DDCD]"
+                                    }`}
                                 >
                                     {/* Pizza Image */}
                                     <div className="relative h-56 overflow-hidden bg-[#FCE9DC]">
@@ -212,6 +227,7 @@ const MenuContent = () => {
                                                 size={17}
                                                 className="shrink-0 text-[#C62828]"
                                             />
+
                                             <span>
                                                 By{" "}
                                                 <span className="font-semibold text-[#8B1E1E]">
@@ -239,7 +255,9 @@ const MenuContent = () => {
     );
 };
 
-// Suspense Wrapper
+// ======================================
+// SUSPENSE WRAPPER
+// ======================================
 const MenuPage = () => {
     return (
         <Suspense

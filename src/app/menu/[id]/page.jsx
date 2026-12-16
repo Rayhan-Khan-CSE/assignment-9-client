@@ -15,6 +15,10 @@ import {
     ArrowLeft,
     ShieldCheck,
     Loader2,
+    CreditCard,
+    X,
+    CheckCircle2,
+    LockKeyhole,
 } from "lucide-react";
 
 const MenuDetailsContent = () => {
@@ -36,6 +40,10 @@ const MenuDetailsContent = () => {
     const [ordering, setOrdering] = useState(false);
     const [success, setSuccess] = useState("");
     const [orderError, setOrderError] = useState("");
+
+    // Payment modal states
+    const [showPaymentModal, setShowPaymentModal] = useState(false);
+    const [showSuccessModal, setShowSuccessModal] = useState(false);
 
     // Fetch menu item
     useEffect(() => {
@@ -115,8 +123,8 @@ const MenuDetailsContent = () => {
         item?.status === "Approved" &&
         item?.isAvailable === true;
 
-    // Place order
-    const handleOrder = async (e) => {
+    // Open demo payment modal
+    const handleOrder = (e) => {
         e.preventDefault();
 
         setSuccess("");
@@ -152,9 +160,19 @@ const MenuDetailsContent = () => {
             return;
         }
 
+        // Show payment modal instead of saving immediately
+        setShowPaymentModal(true);
+    };
+
+    // Demo payment + save order in database
+    const handleDemoPayment = async () => {
+        if (ordering) return;
+
         try {
             setOrdering(true);
+            setOrderError("");
 
+            // Same existing backend API
             await apiFetch("/customer/orders", {
                 method: "POST",
                 headers: {
@@ -168,6 +186,10 @@ const MenuDetailsContent = () => {
                 }),
             });
 
+            // Order saved successfully
+            setShowPaymentModal(false);
+            setShowSuccessModal(true);
+
             setSuccess("Your order has been placed successfully!");
 
             setDeliveryDate("");
@@ -175,10 +197,17 @@ const MenuDetailsContent = () => {
             setMessage("");
         } catch (error) {
             console.error("Order error:", error);
-            setOrderError(error.message || "Failed to place your order.");
+
+            setOrderError(
+                error.message || "Failed to place your order."
+            );
         } finally {
             setOrdering(false);
         }
+    };
+
+    const formatPrice = (price) => {
+        return `৳${Number(price || 0).toFixed(2)}`;
     };
 
     // Loading State
@@ -294,7 +323,7 @@ const MenuDetailsContent = () => {
                         </h1>
 
                         <p className="mt-5 text-3xl font-extrabold text-[#F07818]">
-                            ৳{Number(item.price).toFixed(2)}
+                            {formatPrice(item.price)}
                         </p>
 
                         {/* Description */}
@@ -343,7 +372,6 @@ const MenuDetailsContent = () => {
                                 Place Your Order
                             </h2>
 
-                            {/* Not Logged In */}
                             {!isLoggedIn && (
                                 <div className="mt-5">
                                     <p className="text-sm leading-7 text-[#765B50]">
@@ -360,14 +388,12 @@ const MenuDetailsContent = () => {
                                 </div>
                             )}
 
-                            {/* Admin */}
                             {isAdmin && (
                                 <p className="mt-4 rounded-xl bg-[#FCE9DC] p-4 text-sm text-[#8B1E1E]">
                                     Admin accounts cannot place customer orders.
                                 </p>
                             )}
 
-                            {/* Vendor */}
                             {isVendor && (
                                 <p className="mt-4 rounded-xl bg-[#FCE9DC] p-4 text-sm text-[#8B1E1E]">
                                     {isOwnItem
@@ -376,7 +402,6 @@ const MenuDetailsContent = () => {
                                 </p>
                             )}
 
-                            {/* Item Unavailable */}
                             {isCustomer && !canOrder && (
                                 <p className="mt-4 rounded-xl bg-[#FCE9DC] p-4 text-sm text-[#8B1E1E]">
                                     This menu item is currently unavailable for ordering.
@@ -445,22 +470,13 @@ const MenuDetailsContent = () => {
                                         </p>
                                     )}
 
+                                    {/* Updated Order Button */}
                                     <button
                                         type="submit"
-                                        disabled={ordering}
-                                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#C62828] px-5 py-3.5 font-bold text-white transition-colors hover:bg-[#8B1E1E] disabled:cursor-not-allowed disabled:opacity-60"
+                                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#C62828] px-5 py-3.5 font-bold text-white transition-colors hover:bg-[#8B1E1E]"
                                     >
-                                        {ordering ? (
-                                            <>
-                                                <Loader2 size={20} className="animate-spin" />
-                                                Placing Order...
-                                            </>
-                                        ) : (
-                                            <>
-                                                <ShoppingCart size={20} />
-                                                Order Now
-                                            </>
-                                        )}
+                                        <ShoppingCart size={20} />
+                                        Order Now — {formatPrice(item.price)}
                                     </button>
 
                                     <p className="flex items-center justify-center gap-2 text-xs text-[#765B50]">
@@ -473,6 +489,236 @@ const MenuDetailsContent = () => {
                     </div>
                 </div>
             </div>
+
+            {/* ================================= */}
+            {/* DEMO PAYMENT MODAL */}
+            {/* ================================= */}
+            {showPaymentModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-sm">
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="payment-title"
+                        className="relative my-auto w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl sm:p-7"
+                    >
+                        {/* Close Button */}
+                        <button
+                            type="button"
+                            onClick={() => {
+                                if (!ordering) {
+                                    setShowPaymentModal(false);
+                                }
+                            }}
+                            disabled={ordering}
+                            className="absolute right-4 top-4 rounded-full bg-[#FFF9F2] p-2 text-[#765B50] transition hover:bg-[#FCE9DC]"
+                            aria-label="Close payment modal"
+                        >
+                            <X size={20} />
+                        </button>
+
+                        {/* Header */}
+                        <div className="pr-8">
+                            <div className="flex items-center gap-2">
+                                <CreditCard className="text-[#C62828]" size={24} />
+                                <h2
+                                    id="payment-title"
+                                    className="text-xl font-black text-[#3D2924]"
+                                >
+                                    Secure Checkout
+                                </h2>
+                            </div>
+
+                            <p className="mt-2 text-sm text-[#80675B]">
+                                Complete your order with PizzaHub.
+                            </p>
+                        </div>
+
+                        {/* Demo Card */}
+                        <div className="relative mt-6 overflow-hidden rounded-2xl bg-linear-to-br from-[#8B1E1E] via-[#C62828] to-[#F07818] p-5 text-white shadow-lg sm:p-6">
+                            <div className="absolute -right-12 -top-12 h-40 w-40 rounded-full border-20 border-white/10" />
+                            <div className="absolute -bottom-16 right-16 h-40 w-40 rounded-full bg-white/10" />
+
+                            <div className="relative flex items-center justify-between">
+                                <span className="text-sm font-semibold tracking-widest">
+                                    PIZZAHUB
+                                </span>
+                                <CreditCard size={30} />
+                            </div>
+
+                            <div className="relative mt-9">
+                                <p className="text-xs text-white/75">
+                                    DEMO CARD NUMBER
+                                </p>
+
+                                <p className="mt-2 text-lg font-semibold tracking-[0.18em] sm:text-xl">
+                                    4242 4242 4242 4242
+                                </p>
+                            </div>
+
+                            <div className="relative mt-6 flex items-end justify-between">
+                                <div>
+                                    <p className="text-[10px] text-white/75">
+                                        CARD HOLDER
+                                    </p>
+                                    <p className="mt-1 text-sm font-semibold uppercase">
+                                        {user?.name || "PizzaHub Customer"}
+                                    </p>
+                                </div>
+
+                                <div>
+                                    <p className="text-[10px] text-white/75">
+                                        EXPIRES
+                                    </p>
+                                    <p className="mt-1 text-sm font-semibold">
+                                        12/30
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Demo Notice */}
+                        <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50 p-3 text-xs leading-5 text-blue-800">
+                            This is a demo payment preview. No real card
+                            details or money are processed.
+                        </div>
+
+                        {/* Order Summary */}
+                        <div className="mt-6 rounded-xl border border-[#F0DDCD] bg-[#FFF9F2] p-4">
+                            <p className="text-sm font-semibold text-[#80675B]">
+                                Order Summary
+                            </p>
+
+                            <div className="mt-3 flex items-center justify-between gap-3">
+                                <span className="font-semibold text-[#3D2924]">
+                                    {item.name}
+                                </span>
+
+                                <span className="font-bold text-[#8B1E1E]">
+                                    {formatPrice(item.price)}
+                                </span>
+                            </div>
+
+                            <div className="my-3 border-t border-[#EAD7C7]" />
+
+                            <div className="flex items-center justify-between">
+                                <span className="font-bold text-[#3D2924]">
+                                    Total Amount
+                                </span>
+
+                                <span className="text-xl font-black text-[#C62828]">
+                                    {formatPrice(item.price)}
+                                </span>
+                            </div>
+                        </div>
+
+                        {/* Payment Error */}
+                        {orderError && (
+                            <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">
+                                {orderError}
+                            </p>
+                        )}
+
+                        {/* Pay Button */}
+                        <button
+                            type="button"
+                            onClick={handleDemoPayment}
+                            disabled={ordering}
+                            className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#C62828] px-5 py-4 font-bold text-white transition hover:bg-[#8B1E1E] disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                            {ordering ? (
+                                <>
+                                    <Loader2 size={20} className="animate-spin" />
+                                    Processing Order...
+                                </>
+                            ) : (
+                                <>
+                                    <LockKeyhole size={19} />
+                                    Pay {formatPrice(item.price)}
+                                </>
+                            )}
+                        </button>
+
+                        <p className="mt-4 flex items-center justify-center gap-2 text-xs text-[#80675B]">
+                            <ShieldCheck size={15} />
+                            Demo checkout powered by PizzaHub
+                        </p>
+                    </div>
+                </div>
+            )}
+
+            {/* ================================= */}
+            {/* PAYMENT SUCCESS MODAL */}
+            {/* ================================= */}
+            {showSuccessModal && (
+                <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="success-title"
+                        className="w-full max-w-md rounded-3xl bg-white p-7 text-center shadow-2xl sm:p-9"
+                    >
+                        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-green-100">
+                            <CheckCircle2
+                                size={48}
+                                className="text-green-600"
+                            />
+                        </div>
+
+                        <h2
+                            id="success-title"
+                            className="mt-6 text-2xl font-black text-[#3D2924]"
+                        >
+                            Order Successful!
+                        </h2>
+
+                        <p className="mt-3 leading-7 text-[#80675B]">
+                            Your order has been placed successfully.
+                            Thank you for choosing PizzaHub!
+                        </p>
+
+                        <div className="mt-6 rounded-xl border border-green-200 bg-green-50 p-4 text-left">
+                            <div className="flex items-center justify-between gap-3">
+                                <span className="text-sm text-green-800">
+                                    Order Item
+                                </span>
+                                <span className="font-semibold text-green-900">
+                                    {item.name}
+                                </span>
+                            </div>
+
+                            <div className="mt-3 flex items-center justify-between gap-3">
+                                <span className="text-sm text-green-800">
+                                    Total
+                                </span>
+                                <span className="text-lg font-black text-green-700">
+                                    {formatPrice(item.price)}
+                                </span>
+                            </div>
+
+                            <div className="mt-3 border-t border-green-200 pt-3 text-center text-sm font-semibold text-green-700">
+                                Order saved successfully!
+                            </div>
+                        </div>
+
+                        <Link
+                            href="/dashboard/customer/orders"
+                            onClick={() => setShowSuccessModal(false)}
+                            className="mt-7 flex w-full items-center justify-center gap-2 rounded-xl bg-[#C62828] px-5 py-3.5 font-bold text-white transition hover:bg-[#8B1E1E]"
+                        >
+                            View My Orders
+                            <ArrowLeft className="rotate-180" size={18} />
+                        </Link>
+
+                        <button
+                            type="button"
+                            onClick={() => setShowSuccessModal(false)}
+                            className="mt-3 w-full rounded-xl border border-[#EAD7C7] py-3 font-semibold text-[#8B1E1E] transition hover:bg-[#FFF9F2]"
+                        >
+                            Continue Shopping
+                        </button>
+                    </div>
+                </div>
+            )}
         </section>
     );
 };

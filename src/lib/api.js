@@ -3,13 +3,15 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export const apiFetch = async (endpoint, options = {}) => {
     try {
+        if (!API_URL) {
+            throw new Error("NEXT_PUBLIC_API_URL is missing in .env.local");
+        }
+
         const response = await fetch(`${API_URL}${endpoint}`, {
             ...options,
             credentials: "include",
             headers: {
-                ...(options.body instanceof FormData
-                    ? {}
-                    : { "Content-Type": "application/json" }),
+                "Content-Type": "application/json",
                 ...options.headers,
             },
         });
