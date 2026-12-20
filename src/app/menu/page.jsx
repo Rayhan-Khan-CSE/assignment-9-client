@@ -10,14 +10,21 @@ import {
     Store,
     ArrowRight,
     Pizza,
-    Crown,
-    Sparkles,
+    Search,
+    X,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 
-// ======================================
-// MENU CONTENT
-// ======================================
+const categories = [
+    "All",
+    "Classic Pizzas",
+    "Vegetarian Pizzas",
+    "Meat Lovers",
+    "Specialty / Gourmet Pizzas",
+    "Sides & Appetizers",
+    "Beverages & Desserts",
+];
+
 const MenuContent = () => {
     const searchParams = useSearchParams();
 
@@ -26,14 +33,37 @@ const MenuContent = () => {
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [searchTerm, setSearchTerm] = useState("");
+    const [sortOrder, setSortOrder] = useState("");
 
-    // Fetch all approved menu items
+    // Fetch menu items with search, category and sorting
     useEffect(() => {
         let ignore = false;
 
         const fetchMenuItems = async () => {
             try {
-                const result = await apiFetch("/menuItems");
+                setLoading(true);
+                setError("");
+
+                const params = new URLSearchParams();
+
+                if (searchTerm.trim()) {
+                    params.set("search", searchTerm.trim());
+                }
+
+                if (selectedCategory) {
+                    params.set("category", selectedCategory);
+                }
+
+                if (sortOrder) {
+                    params.set("sort", sortOrder);
+                }
+
+                const query = params.toString();
+
+                const result = await apiFetch(
+                    `/menuItems${query ? `?${query}` : ""}`
+                );
 
                 if (!ignore) {
                     setItems(Array.isArray(result) ? result : []);
@@ -58,23 +88,14 @@ const MenuContent = () => {
         return () => {
             ignore = true;
         };
-    }, []);
-
-    // Filter items by selected category
-    const filteredItems = selectedCategory
-        ? items.filter(
-              (item) =>
-                  item.category?.trim().toLowerCase() ===
-                  selectedCategory.trim().toLowerCase()
-          )
-        : items;
+    }, [searchTerm, selectedCategory, sortOrder]);
 
     return (
         <section className="min-h-screen bg-[#FFF9F2] px-5 py-16 md:px-8 md:py-20">
             <div className="mx-auto max-w-7xl">
 
                 {/* Page Heading */}
-                <div className="mb-12 text-center">
+                <div className="mb-10 text-center">
                     <span className="mb-4 inline-block rounded-full border border-[#F0DDCD] bg-[#FFFCF8] px-5 py-2 text-sm font-semibold text-[#C62828]">
                         Explore Our Delicious Menu
                     </span>
@@ -97,7 +118,6 @@ const MenuContent = () => {
                         Choose your favorite and enjoy every bite.
                     </p>
 
-                    {/* View All Menu */}
                     {selectedCategory && (
                         <Link
                             href="/menu"
@@ -107,6 +127,85 @@ const MenuContent = () => {
                             View All Menu
                         </Link>
                     )}
+                </div>
+
+                {/* Advanced Search */}
+                <div className="mb-6">
+                    <div className="flex items-center gap-3 rounded-xl border border-[#EAD7C7] bg-[#FFFCF8] px-4 py-3 shadow-sm transition-all focus-within:border-[#C62828] focus-within:ring-2 focus-within:ring-[#C62828]/10">
+                        <Search
+                            size={20}
+                            className="shrink-0 text-[#80675B]"
+                        />
+
+                        <input
+                            type="text"
+                            placeholder="Search pizzas, categories, vendors or locations..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="w-full bg-transparent text-sm text-[#3D2924] outline-none placeholder:text-[#A18B7D]"
+                        />
+
+                        {searchTerm && (
+                            <button
+                                type="button"
+                                onClick={() => setSearchTerm("")}
+                                className="shrink-0 text-[#80675B] transition-colors hover:text-[#C62828]"
+                                aria-label="Clear search"
+                            >
+                                <X size={19} />
+                            </button>
+                        )}
+                    </div>
+                </div>
+
+                {/* Price Sorting */}
+                <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
+                    <label
+                        htmlFor="priceSort"
+                        className="font-semibold text-[#8B1E1E]"
+                    >
+                        Sort by Price:
+                    </label>
+
+                    <select
+                        id="priceSort"
+                        value={sortOrder}
+                        onChange={(e) => setSortOrder(e.target.value)}
+                        className="rounded-xl border border-[#EAD7C7] bg-[#FFFCF8] px-5 py-3 text-sm font-semibold text-[#765B50] outline-none focus:border-[#C62828]"
+                    >
+                        <option value="">Default Sorting</option>
+                        <option value="low">Price: Low to High</option>
+                        <option value="high">Price: High to Low</option>
+                    </select>
+                </div>
+
+                {/* Category Filter */}
+                <div className="mb-10 flex flex-wrap items-center gap-3">
+                    {categories.map((category) => {
+                        const isActive =
+                            category === "All"
+                                ? !selectedCategory
+                                : selectedCategory.toLowerCase() ===
+                                  category.toLowerCase();
+
+                        return (
+                            <Link
+                                key={category}
+                                href={
+                                    category === "All"
+                                        ? "/menu"
+                                        : `/menu?category=${encodeURIComponent(category)}`
+                                }
+                                className={`rounded-full border px-5 py-2.5 text-sm font-semibold transition-all duration-200 ${
+                                    isActive
+                                        ? "border-[#8B1E1E] bg-[#8B1E1E] text-white shadow-md"
+                                        : "border-[#EAD7C7] bg-[#FFFCF8] text-[#765B50] hover:border-[#C62828] hover:bg-[#FCE9DC] hover:text-[#C62828]"
+                                }`}
+                            >
+                                {category}
+                            </Link>
+                        );
+                    })}
                 </div>
 
                 {/* Loading State */}
@@ -129,7 +228,7 @@ const MenuContent = () => {
                 )}
 
                 {/* Empty State */}
-                {!loading && !error && filteredItems.length === 0 && (
+                {!loading && !error && items.length === 0 && (
                     <div className="rounded-2xl border border-[#F0DDCD] bg-[#FFFCF8] px-5 py-12 text-center">
                         <Pizza
                             size={50}
@@ -141,31 +240,36 @@ const MenuContent = () => {
                         </h2>
 
                         <p className="mt-2 text-sm text-[#765B50]">
-                            {selectedCategory
-                                ? `No items are currently available in ${selectedCategory}.`
-                                : "No menu items are currently available."}
+                            No results found. Try another search or category.
                         </p>
 
-                        {selectedCategory && (
-                            <Link
-                                href="/menu"
-                                className="mt-5 inline-block font-semibold text-[#C62828] hover:text-[#8B1E1E]"
-                            >
-                                Explore All Menu Items
-                            </Link>
-                        )}
+                        <button
+                            onClick={() => {
+                                setSearchTerm("");
+                                setSortOrder("");
+                            }}
+                            className="mt-5 rounded-xl border border-[#C62828] px-5 py-2 font-semibold text-[#C62828] hover:bg-[#FCE9DC]"
+                        >
+                            Clear Filters
+                        </button>
                     </div>
                 )}
 
                 {/* Menu Cards */}
-                {!loading && !error && filteredItems.length > 0 && (
+                {!loading && !error && items.length > 0 && (
                     <>
-                        <p className="mb-6 text-sm font-medium text-[#765B50]">
-                            Showing {filteredItems.length} menu items
-                        </p>
+                        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+                            <p className="text-sm font-medium text-[#765B50]">
+                                {items.length} delicious finds
+                            </p>
+
+                            <p className="text-xs text-[#A18B7D]">
+                                Made by our trusted local vendors
+                            </p>
+                        </div>
 
                         <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
-                            {filteredItems.map((item) => (
+                            {items.map((item) => (
                                 <div
                                     key={item._id}
                                     className={`group overflow-hidden rounded-2xl border bg-[#FFFCF8] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#8B1E1E]/10 ${
@@ -194,7 +298,6 @@ const MenuContent = () => {
                                             </div>
                                         )}
 
-                                        {/* Category Badge */}
                                         <span className="absolute left-4 top-4 rounded-full bg-[#C62828] px-4 py-2 text-xs font-semibold text-white shadow-md">
                                             {item.category}
                                         </span>
@@ -255,9 +358,6 @@ const MenuContent = () => {
     );
 };
 
-// ======================================
-// SUSPENSE WRAPPER
-// ======================================
 const MenuPage = () => {
     return (
         <Suspense
