@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -20,7 +21,6 @@ import {
     X,
 } from "lucide-react";
 
-
 const ProfileSettings = () => {
     const router = useRouter();
 
@@ -29,7 +29,6 @@ const ProfileSettings = () => {
 
     const [updating, setUpdating] = useState(false);
     const [signingOut, setSigningOut] = useState(false);
-
     const [selectedFile, setSelectedFile] = useState(null);
     const [previewImage, setPreviewImage] = useState("");
 
@@ -39,13 +38,21 @@ const ProfileSettings = () => {
 
         if (!file) return;
 
-        if (!file.type.startsWith("image/")) {
-            toast.error("Please select a valid image!");
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            toast.error("Only JPG, PNG and WEBP images are allowed!");
+            e.target.value = "";
             return;
         }
 
         if (file.size > 5 * 1024 * 1024) {
             toast.error("Image size must be less than 5 MB!");
+            e.target.value = "";
             return;
         }
 
@@ -61,7 +68,10 @@ const ProfileSettings = () => {
         setPreviewImage("");
 
         const fileInput = document.getElementById("image");
-        if (fileInput) fileInput.value = "";
+
+        if (fileInput) {
+            fileInput.value = "";
+        }
     };
 
     // Update Profile
@@ -81,7 +91,7 @@ const ProfileSettings = () => {
 
             let imageUrl = user.image || "";
 
-            // Upload Image to ImgBB through Backend
+            // Step 1: Upload image if a new image is selected
             if (selectedFile) {
                 const uploadData = new FormData();
                 uploadData.append("image", selectedFile);
@@ -94,22 +104,27 @@ const ProfileSettings = () => {
                     }
                 );
 
-                imageUrl = uploadResult.url;
-
-                if (!imageUrl) {
-                    throw new Error("Image upload failed!");
+                if (!uploadResult?.success || !uploadResult?.url) {
+                    throw new Error(
+                        uploadResult?.message || "Image upload failed!"
+                    );
                 }
+
+                imageUrl = uploadResult.url;
             }
 
-            // Update Better Auth User
-            const { error } = await authClient.updateUser({
-                name,
-                ...(selectedFile ? { image: imageUrl } : {}),
+            // Step 2: Update profile through backend API
+            const updateResult = await apiFetch("/profile/update", {
+                method: "PATCH",
+                body: JSON.stringify({
+                    name,
+                    image: imageUrl,
+                }),
             });
 
-            if (error) {
+            if (!updateResult?.success) {
                 throw new Error(
-                    error.message || "Failed to update profile!"
+                    updateResult?.message || "Failed to update profile!"
                 );
             }
 
@@ -119,10 +134,16 @@ const ProfileSettings = () => {
             setPreviewImage("");
 
             // Refresh session and profile data
+            await authClient.getSession();
             router.refresh();
+
         } catch (error) {
             console.error("Profile update error:", error);
-            toast.error(error.message || "Failed to update profile!");
+
+            toast.error(
+                error.message || "Failed to update profile!"
+            );
+
         } finally {
             setUpdating(false);
         }
@@ -142,9 +163,11 @@ const ProfileSettings = () => {
 
             toast.success("Signed out successfully!");
             router.replace("/signin");
+
         } catch (error) {
             console.error("Sign out error:", error);
             toast.error("Unable to sign out!");
+
         } finally {
             setSigningOut(false);
         }
@@ -185,286 +208,290 @@ const ProfileSettings = () => {
             </div>
         );
     }
+
     return (
-         <section className="min-h-screen bg-[#FFF9F2] px-4 py-12 sm:px-6 lg:px-8">
-                    <div className="mx-auto max-w-4xl">
-        
-                        {/* Page Heading */}
-                        <div className="mb-10 text-center">
-                            <span className="inline-flex items-center gap-2 rounded-full bg-[#FCE9DC] px-4 py-2 text-sm font-bold text-[#C62828]">
-                                <span className="h-2 w-2 rounded-full bg-[#F07818]" />
-                                ACCOUNT SETTINGS
-                            </span>
-        
-                            <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-[#8B1E1E] sm:text-4xl">
-                                My Profile
-                            </h1>
-        
-                            <p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-[#765B50] sm:text-base">
-                                Manage your personal information and keep your
-                                PizzaHub account up to date.
-                            </p>
-                        </div>
-        
-                        {/* Profile Overview */}
-                        <div className="overflow-hidden rounded-3xl border border-[#F0DDCD] bg-[#FFFCF8] shadow-sm">
-                            <div className="h-2 bg-linear-to-r from-[#C62828] to-[#F07818]" />
-        
-                            <div className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-        
-                                <div className="flex min-w-0 items-center gap-5">
-                                    <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-[#F07818] bg-[#FCE9DC] shadow-sm sm:h-24 sm:w-24">
-                                        {user.image ? (
-                                            <Image
-                                                width={96}
-                                                height={96}
-                                                src={user.image}
-                                                alt="Profile picture"
-                                                unoptimized
-                                                className="h-full w-full object-cover"
-                                            />
-                                        ) : (
-                                            <UserRound className="h-12 w-12 text-[#C62828]" />
-                                        )}
-                                    </div>
-        
-                                    <div className="min-w-0">
-                                        <h2 className="truncate text-xl font-extrabold text-[#8B1E1E] sm:text-2xl">
-                                            {user.name || "PizzaHub User"}
-                                        </h2>
-        
-                                        <p className="mt-2 break-all text-sm text-[#80675B]">
-                                            {user.email}
-                                        </p>
-        
-                                        <div className="mt-3 flex flex-wrap items-center gap-2">
-                                            <span className="inline-flex items-center gap-2 rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700">
-                                                <span className="h-2 w-2 rounded-full bg-green-500" />
-                                                Account Active
-                                            </span>
-        
-                                            <span className="rounded-full bg-[#FCE9DC] px-3 py-1 text-xs font-semibold capitalize text-[#C62828]">
-                                                {user.role || "customer"}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-        
-                                <button
-                                    onClick={handleSignOut}
-                                    disabled={signingOut}
-                                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 px-5 py-3 text-sm font-semibold text-red-600 transition hover:border-red-500 hover:bg-red-50 disabled:opacity-60"
-                                >
-                                    {signingOut ? (
-                                        <Loader2 size={18} className="animate-spin" />
-                                    ) : (
-                                        <LogOut size={18} />
-                                    )}
-                                    {signingOut ? "Signing Out..." : "Sign Out"}
-                                </button>
+        <section className="min-h-screen bg-[#FFF9F2] px-4 py-12 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-4xl">
+
+                {/* Page Heading */}
+                <div className="mb-10 text-center">
+                    <span className="inline-flex items-center gap-2 rounded-full bg-[#FCE9DC] px-4 py-2 text-sm font-bold text-[#C62828]">
+                        <span className="h-2 w-2 rounded-full bg-[#F07818]" />
+                        ACCOUNT SETTINGS
+                    </span>
+
+                    <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-[#8B1E1E] sm:text-4xl">
+                        My Profile
+                    </h1>
+
+                    <p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-[#765B50] sm:text-base">
+                        Manage your personal information and keep your
+                        PizzaHub account up to date.
+                    </p>
+                </div>
+
+                {/* Profile Overview */}
+                <div className="overflow-hidden rounded-3xl border border-[#F0DDCD] bg-[#FFFCF8] shadow-sm">
+                    <div className="h-2 bg-linear-to-r from-[#C62828] to-[#F07818]" />
+
+                    <div className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+
+                        <div className="flex min-w-0 items-center gap-5">
+                            <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-[#F07818] bg-[#FCE9DC] shadow-sm sm:h-24 sm:w-24">
+                                {user.image ? (
+                                    <Image
+                                        width={96}
+                                        height={96}
+                                        src={user.image}
+                                        alt="Profile picture"
+                                        unoptimized
+                                        className="h-full w-full object-cover"
+                                    />
+                                ) : (
+                                    <UserRound className="h-12 w-12 text-[#C62828]" />
+                                )}
                             </div>
-                        </div>
-        
-                        {/* Personal Information */}
-                        <div className="mt-8 overflow-hidden rounded-3xl border border-[#F0DDCD] bg-[#FFFCF8] shadow-sm">
-        
-                            <div className="border-b border-[#F0DDCD] px-6 py-6 sm:px-8">
-                                <div className="flex items-center gap-3">
-                                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FCE9DC]">
-                                        <UserRound className="text-[#C62828]" size={22} />
-                                    </div>
-        
-                                    <div>
-                                        <h2 className="text-xl font-extrabold text-[#8B1E1E] sm:text-2xl">
-                                            Personal Information
-                                        </h2>
-        
-                                        <p className="mt-1 text-sm text-[#80675B]">
-                                            Update your name and profile photo.
-                                        </p>
-                                    </div>
+
+                            <div className="min-w-0">
+                                <h2 className="truncate text-xl font-extrabold text-[#8B1E1E] sm:text-2xl">
+                                    {user.name || "PizzaHub User"}
+                                </h2>
+
+                                <p className="mt-2 break-all text-sm text-[#80675B]">
+                                    {user.email}
+                                </p>
+
+                                <div className="mt-3 flex flex-wrap items-center gap-2">
+                                    <span className="inline-flex items-center gap-2 rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700">
+                                        <span className="h-2 w-2 rounded-full bg-green-500" />
+                                        Account Active
+                                    </span>
+
+                                    <span className="rounded-full bg-[#FCE9DC] px-3 py-1 text-xs font-semibold capitalize text-[#C62828]">
+                                        {user.role || "customer"}
+                                    </span>
                                 </div>
                             </div>
-        
-                            <div className="p-6 sm:p-8">
-                                <form onSubmit={handleUpdateUser}>
-                                    <fieldset
-                                        disabled={updating}
-                                        className="flex flex-col gap-5"
+                        </div>
+
+                        <button
+                            onClick={handleSignOut}
+                            disabled={signingOut}
+                            className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 px-5 py-3 text-sm font-semibold text-red-600 transition hover:border-red-500 hover:bg-red-50 disabled:opacity-60"
+                        >
+                            {signingOut ? (
+                                <Loader2 size={18} className="animate-spin" />
+                            ) : (
+                                <LogOut size={18} />
+                            )}
+
+                            {signingOut ? "Signing Out..." : "Sign Out"}
+                        </button>
+                    </div>
+                </div>
+
+                {/* Personal Information */}
+                <div className="mt-8 overflow-hidden rounded-3xl border border-[#F0DDCD] bg-[#FFFCF8] shadow-sm">
+
+                    <div className="border-b border-[#F0DDCD] px-6 py-6 sm:px-8">
+                        <div className="flex items-center gap-3">
+                            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FCE9DC]">
+                                <UserRound className="text-[#C62828]" size={22} />
+                            </div>
+
+                            <div>
+                                <h2 className="text-xl font-extrabold text-[#8B1E1E] sm:text-2xl">
+                                    Personal Information
+                                </h2>
+
+                                <p className="mt-1 text-sm text-[#80675B]">
+                                    Update your name and profile photo.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="p-6 sm:p-8">
+                        <form onSubmit={handleUpdateUser}>
+                            <fieldset
+                                disabled={updating}
+                                className="flex flex-col gap-5"
+                            >
+
+                                {/* Full Name */}
+                                <div>
+                                    <label
+                                        htmlFor="name"
+                                        className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#3D2924]"
                                     >
-        
-                                        {/* Full Name */}
-                                        <div>
-                                            <label
-                                                htmlFor="name"
-                                                className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#3D2924]"
-                                            >
-                                                <UserRound size={17} className="text-[#C62828]" />
-                                                Full Name
-                                            </label>
-        
-                                            <input
-                                                id="name"
-                                                name="name"
-                                                type="text"
-                                                defaultValue={user.name || ""}
-                                                placeholder="Enter your full name"
-                                                required
-                                                className="w-full rounded-xl border border-[#EAD7C7] bg-white px-4 py-3 text-sm text-[#3D2924] outline-none transition placeholder:text-[#A89589] focus:border-[#C62828] focus:ring-2 focus:ring-[#C62828]/10"
-                                            />
-                                        </div>
-        
-                                        {/* Profile Image Upload */}
-                                        <div>
-                                            <label
-                                                htmlFor="image"
-                                                className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#3D2924]"
-                                            >
-                                                <Camera size={17} className="text-[#C62828]" />
-                                                Profile Photo
-                                            </label>
-        
-                                            <div className="rounded-2xl border-2 border-dashed border-[#EAD7C7] bg-white p-5">
-        
-                                                <div className="flex flex-col items-center gap-4 sm:flex-row">
-        
-                                                    {/* Preview */}
-                                                    <div className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#F0DDCD] bg-[#FCE9DC]">
-                                                        {previewImage || user.image ? (
-                                                            <Image
-                                                                src={previewImage || user.image}
-                                                                alt="Profile preview"
-                                                                fill
-                                                                unoptimized
-                                                                className="object-cover"
-                                                                sizes="96px"
-                                                            />
-                                                        ) : (
-                                                            <UserRound className="h-12 w-12 text-[#C62828]" />
-                                                        )}
-                                                    </div>
-        
-                                                    <div className="flex-1 text-center sm:text-left">
-                                                        <p className="font-semibold text-[#3D2924]">
-                                                            Upload a new profile photo
-                                                        </p>
-        
-                                                        <p className="mt-1 text-xs leading-6 text-[#80675B]">
-                                                            JPG, PNG or WebP. Maximum file size 5 MB.
-                                                        </p>
-        
-                                                        <label
-                                                            htmlFor="image"
-                                                            className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#FCE9DC] px-4 py-2.5 text-sm font-bold text-[#C62828] transition hover:bg-[#F8D9C7]"
-                                                        >
-                                                            <Upload size={17} />
-                                                            Choose Photo
-                                                        </label>
-        
-                                                        <input
-                                                            id="image"
-                                                            name="image"
-                                                            type="file"
-                                                            accept="image/jpeg,image/png,image/webp"
-                                                            onChange={handleImageChange}
-                                                            className="hidden"
-                                                        />
-                                                    </div>
-        
-                                                    {selectedFile && (
-                                                        <button
-                                                            type="button"
-                                                            onClick={handleRemoveImage}
-                                                            className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-semibold text-red-600 hover:bg-red-50"
-                                                        >
-                                                            <X size={17} />
-                                                            Remove
-                                                        </button>
-                                                    )}
-                                                </div>
-        
-                                                {selectedFile && (
-                                                    <p className="mt-4 break-all rounded-lg bg-[#FFF9F2] p-3 text-xs text-[#765B50]">
-                                                        Selected: {selectedFile.name}
-                                                    </p>
+                                        <UserRound size={17} className="text-[#C62828]" />
+                                        Full Name
+                                    </label>
+
+                                    <input
+                                        id="name"
+                                        name="name"
+                                        type="text"
+                                        defaultValue={user.name || ""}
+                                        placeholder="Enter your full name"
+                                        required
+                                        maxLength={100}
+                                        className="w-full rounded-xl border border-[#EAD7C7] bg-white px-4 py-3 text-sm text-[#3D2924] outline-none transition placeholder:text-[#A89589] focus:border-[#C62828] focus:ring-2 focus:ring-[#C62828]/10"
+                                    />
+                                </div>
+
+                                {/* Profile Image Upload */}
+                                <div>
+                                    <label
+                                        htmlFor="image"
+                                        className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#3D2924]"
+                                    >
+                                        <Camera size={17} className="text-[#C62828]" />
+                                        Profile Photo
+                                    </label>
+
+                                    <div className="rounded-2xl border-2 border-dashed border-[#EAD7C7] bg-white p-5">
+
+                                        <div className="flex flex-col items-center gap-4 sm:flex-row">
+
+                                            {/* Preview */}
+                                            <div className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#F0DDCD] bg-[#FCE9DC]">
+                                                {previewImage || user.image ? (
+                                                    <Image
+                                                        src={previewImage || user.image}
+                                                        alt="Profile preview"
+                                                        fill
+                                                        unoptimized
+                                                        className="object-cover"
+                                                        sizes="96px"
+                                                    />
+                                                ) : (
+                                                    <UserRound className="h-12 w-12 text-[#C62828]" />
                                                 )}
                                             </div>
+
+                                            <div className="flex-1 text-center sm:text-left">
+                                                <p className="font-semibold text-[#3D2924]">
+                                                    Upload a new profile photo
+                                                </p>
+
+                                                <p className="mt-1 text-xs leading-6 text-[#80675B]">
+                                                    JPG, PNG or WebP. Maximum file size 5 MB.
+                                                </p>
+
+                                                <label
+                                                    htmlFor="image"
+                                                    className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#FCE9DC] px-4 py-2.5 text-sm font-bold text-[#C62828] transition hover:bg-[#F8D9C7]"
+                                                >
+                                                    <Upload size={17} />
+                                                    Choose Photo
+                                                </label>
+
+                                                <input
+                                                    id="image"
+                                                    name="image"
+                                                    type="file"
+                                                    accept="image/jpeg,image/png,image/webp"
+                                                    onChange={handleImageChange}
+                                                    className="hidden"
+                                                />
+                                            </div>
+
+                                            {selectedFile && (
+                                                <button
+                                                    type="button"
+                                                    onClick={handleRemoveImage}
+                                                    className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-semibold text-red-600 hover:bg-red-50"
+                                                >
+                                                    <X size={17} />
+                                                    Remove
+                                                </button>
+                                            )}
                                         </div>
-        
-                                        {/* Email */}
-                                        <div>
-                                            <label
-                                                htmlFor="email"
-                                                className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#3D2924]"
-                                            >
-                                                <Mail size={17} className="text-[#C62828]" />
-                                                Email Address
-                                            </label>
-        
-                                            <input
-                                                id="email"
-                                                type="email"
-                                                value={user.email || ""}
-                                                readOnly
-                                                className="w-full cursor-not-allowed rounded-xl border border-[#EAD7C7] bg-[#FFF9F2] px-4 py-3 text-sm text-[#80675B] outline-none"
-                                            />
-        
-                                            <p className="mt-2 text-xs text-[#80675B]">
-                                                Your email address cannot be changed here.
+
+                                        {selectedFile && (
+                                            <p className="mt-4 break-all rounded-lg bg-[#FFF9F2] p-3 text-xs text-[#765B50]">
+                                                Selected: {selectedFile.name}
                                             </p>
-                                        </div>
-        
-                                        {/* Save Button */}
-                                        <div className="mt-2 border-t border-[#F0DDCD] pt-5">
-                                            <button
-                                                type="submit"
-                                                disabled={updating}
-                                                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#C62828] px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#8B1E1E] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
-                                            >
-                                                {updating ? (
-                                                    <>
-                                                        <Loader2 size={19} className="animate-spin" />
-                                                        Uploading & Saving...
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        <Save size={19} />
-                                                        Save Changes
-                                                    </>
-                                                )}
-                                            </button>
-                                        </div>
-                                    </fieldset>
-                                </form>
-                            </div>
-                        </div>
-        
-                        {/* Security Information */}
-                        <div className="mt-6 rounded-2xl border border-[#F0DDCD] bg-[#FFFCF8] p-5">
-                            <div className="flex items-start gap-3">
-                                <ShieldCheck className="mt-1 shrink-0 text-[#F07818]" size={22} />
-        
+                                        )}
+                                    </div>
+                                </div>
+
+                                {/* Email */}
                                 <div>
-                                    <h3 className="font-bold text-[#8B1E1E]">
-                                        Your Account, Your Security
-                                    </h3>
-        
-                                    <p className="mt-1 text-sm leading-7 text-[#765B50]">
-                                        Your PizzaHub account information is managed securely.
-                                        Keep your profile details updated for a better experience.
+                                    <label
+                                        htmlFor="email"
+                                        className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#3D2924]"
+                                    >
+                                        <Mail size={17} className="text-[#C62828]" />
+                                        Email Address
+                                    </label>
+
+                                    <input
+                                        id="email"
+                                        type="email"
+                                        value={user.email || ""}
+                                        readOnly
+                                        className="w-full cursor-not-allowed rounded-xl border border-[#EAD7C7] bg-[#FFF9F2] px-4 py-3 text-sm text-[#80675B] outline-none"
+                                    />
+
+                                    <p className="mt-2 text-xs text-[#80675B]">
+                                        Your email address cannot be changed here.
                                     </p>
                                 </div>
-                            </div>
-                        </div>
-        
-                        <div className="mt-8 text-center">
-                            <p className="text-xs leading-6 text-[#80675B]">
-                                Fresh Taste, Happy Moments — Enjoy your PizzaHub experience!
+
+                                {/* Save Button */}
+                                <div className="mt-2 border-t border-[#F0DDCD] pt-5">
+                                    <button
+                                        type="submit"
+                                        disabled={updating}
+                                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#C62828] px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#8B1E1E] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                                    >
+                                        {updating ? (
+                                            <>
+                                                <Loader2 size={19} className="animate-spin" />
+                                                Uploading & Saving...
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Save size={19} />
+                                                Save Changes
+                                            </>
+                                        )}
+                                    </button>
+                                </div>
+                            </fieldset>
+                        </form>
+                    </div>
+                </div>
+
+                {/* Security Information */}
+                <div className="mt-6 rounded-2xl border border-[#F0DDCD] bg-[#FFFCF8] p-5">
+                    <div className="flex items-start gap-3">
+                        <ShieldCheck className="mt-1 shrink-0 text-[#F07818]" size={22} />
+
+                        <div>
+                            <h3 className="font-bold text-[#8B1E1E]">
+                                Your Account, Your Security
+                            </h3>
+
+                            <p className="mt-1 text-sm leading-7 text-[#765B50]">
+                                Your PizzaHub account information is managed securely.
+                                Keep your profile details updated for a better experience.
                             </p>
                         </div>
                     </div>
-                </section>
-            );
+                </div>
+
+                <div className="mt-8 text-center">
+                    <p className="text-xs leading-6 text-[#80675B]">
+                        Fresh Taste, Happy Moments — Enjoy your PizzaHub experience!
+                    </p>
+                </div>
+
+            </div>
+        </section>
+    );
 };
 
 export default ProfileSettings;

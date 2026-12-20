@@ -12,6 +12,22 @@ import {
     CreditCard,
 } from "lucide-react";
 
+import {
+    ResponsiveContainer,
+    BarChart,
+    Bar,
+    XAxis,
+    YAxis,
+    CartesianGrid,
+    Tooltip,
+    PieChart,
+    Pie,
+    Cell,
+    Legend,
+} from "recharts";
+
+const COLORS = ["#C62828", "#F07818", "#16A34A"];
+
 const AdminPage = () => {
     const [stats, setStats] = useState({
         totalUsers: 0,
@@ -102,6 +118,26 @@ const AdminPage = () => {
         },
     ];
 
+    const userChartData = [
+        { name: "Vendors", value: Number(stats.totalVendors) || 0 },
+        { name: "Customers", value: Number(stats.totalCustomers) || 0 },
+    ];
+
+    const platformChartData = [
+        {
+            name: "Menu Items",
+            value: Number(stats.totalMenuItems) || 0,
+        },
+        {
+            name: "Pending Items",
+            value: Number(stats.pendingMenuItems) || 0,
+        },
+        {
+            name: "Transactions",
+            value: Number(stats.totalTransactions) || 0,
+        },
+    ];
+
     if (loading) {
         return (
             <div className="flex min-h-75 items-center justify-center">
@@ -115,9 +151,8 @@ const AdminPage = () => {
     if (error) {
         return (
             <div className="rounded-xl border border-red-200 bg-red-50 p-5">
-                <p className="font-semibold text-red-700">
-                    {error}
-                </p>
+                <p className="font-semibold text-red-700">{error}</p>
+
                 <button
                     onClick={() => window.location.reload()}
                     className="mt-3 rounded-lg bg-[#C62828] px-4 py-2 text-sm font-semibold text-white"
@@ -130,6 +165,7 @@ const AdminPage = () => {
 
     return (
         <div className="space-y-6">
+
             {/* Heading */}
             <div>
                 <h1 className="text-2xl font-black text-[#8B1E1E]">
@@ -162,11 +198,85 @@ const AdminPage = () => {
                             </div>
 
                             <p className={`mt-4 text-3xl font-black ${card.color}`}>
-                                {card.value}
+                                {card.value ?? 0}
                             </p>
                         </div>
                     );
                 })}
+            </div>
+
+            {/* Charts */}
+            <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+
+                {/* User Distribution Pie Chart */}
+                <div className="rounded-2xl border border-[#F0DDCD] bg-white p-5 shadow-sm">
+                    <h2 className="mb-5 text-lg font-bold text-[#8B1E1E]">
+                        User Distribution
+                    </h2>
+
+                    <div className="h-80">
+                        {userChartData.some((item) => item.value > 0) ? (
+                            <ResponsiveContainer width="100%" height="100%">
+                                <PieChart>
+                                    <Pie
+                                        data={userChartData}
+                                        dataKey="value"
+                                        nameKey="name"
+                                        cx="50%"
+                                        cy="50%"
+                                        outerRadius={100}
+                                        label
+                                    >
+                                        {userChartData.map((entry, index) => (
+                                            <Cell
+                                                key={entry.name}
+                                                fill={COLORS[index]}
+                                            />
+                                        ))}
+                                    </Pie>
+
+                                    <Tooltip />
+                                    <Legend />
+                                </PieChart>
+                            </ResponsiveContainer>
+                        ) : (
+                            <div className="flex h-full items-center justify-center text-sm text-gray-500">
+                                No user data available.
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+                {/* Platform Bar Chart */}
+                <div className="rounded-2xl border border-[#F0DDCD] bg-white p-5 shadow-sm">
+                    <h2 className="mb-5 text-lg font-bold text-[#8B1E1E]">
+                        Platform Statistics
+                    </h2>
+
+                    <div className="h-80">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <BarChart data={platformChartData}>
+                                <CartesianGrid strokeDasharray="3 3" />
+
+                                <XAxis dataKey="name" />
+
+                                <YAxis allowDecimals={false} />
+
+                                <Tooltip />
+
+                                <Legend />
+
+                                <Bar
+                                    dataKey="value"
+                                    name="Total"
+                                    fill="#C62828"
+                                    radius={[6, 6, 0, 0]}
+                                />
+                            </BarChart>
+                        </ResponsiveContainer>
+                    </div>
+                </div>
+
             </div>
         </div>
     );

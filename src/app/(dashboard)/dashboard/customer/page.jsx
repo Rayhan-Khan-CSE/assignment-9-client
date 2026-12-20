@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+
 import {
     ShoppingBag,
     Clock,
@@ -9,8 +10,20 @@ import {
     XCircle,
     Loader2,
 } from "lucide-react";
+
 import { apiFetch } from "@/lib/api";
 import { toast } from "react-toastify";
+
+import {
+    ResponsiveContainer,
+    PieChart,
+    Pie,
+    Cell,
+    Tooltip,
+    Legend,
+} from "recharts";
+
+const COLORS = ["#F07818", "#16A34A", "#DC2626"];
 
 const Overview = () => {
     const [stats, setStats] = useState({
@@ -23,22 +36,31 @@ const Overview = () => {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
+        let ignore = false;
+
         const fetchDashboard = async () => {
             try {
-                const result = await apiFetch(
-                    "/customer/dashboard"
-                );
+                const result = await apiFetch("/customer/dashboard");
 
-                setStats(result.stats);
-
+                if (!ignore) {
+                    setStats(result.stats);
+                }
             } catch (error) {
-                toast.error(error.message);
+                if (!ignore) {
+                    toast.error(error.message);
+                }
             } finally {
-                setLoading(false);
+                if (!ignore) {
+                    setLoading(false);
+                }
             }
         };
 
         fetchDashboard();
+
+        return () => {
+            ignore = true;
+        };
     }, []);
 
     const statCards = [
@@ -72,6 +94,21 @@ const Overview = () => {
         },
     ];
 
+    const orderChartData = [
+        {
+            name: "Pending",
+            value: Number(stats.pendingOrders) || 0,
+        },
+        {
+            name: "Accepted",
+            value: Number(stats.acceptedOrders) || 0,
+        },
+        {
+            name: "Rejected",
+            value: Number(stats.rejectedOrders) || 0,
+        },
+    ];
+
     if (loading) {
         return (
             <div className="flex min-h-75 items-center justify-center">
@@ -96,7 +133,6 @@ const Overview = () => {
 
             {/* Statistics */}
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-
                 {statCards.map((card) => {
                     const Icon = card.icon;
 
@@ -106,31 +142,66 @@ const Overview = () => {
                             className="rounded-2xl border border-[#F0DDCD] bg-[#FFFCF8] p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
                         >
                             <div className="flex items-center justify-between">
-
                                 <div>
                                     <p className="text-sm text-[#80675B]">
                                         {card.title}
                                     </p>
 
                                     <h2 className="mt-3 text-3xl font-bold text-[#3D2924]">
-                                        {card.value}
+                                        {card.value ?? 0}
                                     </h2>
                                 </div>
 
                                 <div className={`rounded-xl p-3 ${card.bg}`}>
                                     <Icon className={card.color} size={25} />
                                 </div>
-
                             </div>
                         </div>
                     );
                 })}
+            </div>
 
+            {/* Order Status Chart */}
+            <div className="rounded-2xl border border-[#F0DDCD] bg-[#FFFCF8] p-5 shadow-sm">
+                <h2 className="mb-5 text-xl font-bold text-[#8B1E1E]">
+                    Order Status Overview
+                </h2>
+
+                <div className="h-80">
+                    {orderChartData.some((item) => item.value > 0) ? (
+                        <ResponsiveContainer width="100%" height="100%">
+                            <PieChart>
+                                <Pie
+                                    data={orderChartData}
+                                    dataKey="value"
+                                    nameKey="name"
+                                    cx="50%"
+                                    cy="50%"
+                                    outerRadius={105}
+                                    label
+                                >
+                                    {orderChartData.map((entry, index) => (
+                                        <Cell
+                                            key={entry.name}
+                                            fill={COLORS[index]}
+                                        />
+                                    ))}
+                                </Pie>
+
+                                <Tooltip />
+                                <Legend />
+                            </PieChart>
+                        </ResponsiveContainer>
+                    ) : (
+                        <div className="flex h-full items-center justify-center text-sm text-gray-500">
+                            No order data available yet.
+                        </div>
+                    )}
+                </div>
             </div>
 
             {/* Welcome Card */}
             <div className="overflow-hidden rounded-2xl bg-linear-to-r from-[#8B1E1E] to-[#C62828] p-6 text-white shadow-md md:p-8">
-
                 <h2 className="text-xl font-bold md:text-2xl">
                     Welcome to PizzaHub!
                 </h2>
@@ -140,7 +211,6 @@ const Overview = () => {
                     Explore delicious menu items, place your orders
                     and track every delivery from your dashboard.
                 </p>
-
             </div>
 
         </div>
