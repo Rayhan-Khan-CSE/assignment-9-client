@@ -1,4 +1,3 @@
-
 export async function POST(request) {
     try {
         const apiKey = process.env.IMGBB_API_KEY;

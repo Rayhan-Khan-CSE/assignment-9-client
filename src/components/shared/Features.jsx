@@ -1,6 +1,5 @@
 
 "use client";
-
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -15,20 +14,16 @@ const FeaturedMenuItems = () => {
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-
     useEffect(() => {
         let ignore = false;
-
         const fetchFeaturedItems = async () => {
             try {
                 const result = await apiFetch("/menuItems");
-
                 if (!ignore) {
                     setItems(Array.isArray(result) ? result : []);
                 }
             } catch (error) {
                 console.error("Featured menu error:", error);
-
                 if (!ignore) {
                     setError(
                         "Unable to load featured pizzas. Please try again later."
@@ -40,85 +35,68 @@ const FeaturedMenuItems = () => {
                 }
             }
         };
-
         fetchFeaturedItems();
-
         return () => {
             ignore = true;
         };
     }, []);
-
     return (
-        <section className="bg-[#FFF9F2] px-5 py-16 md:px-8 md:py-20 lg:py-24">
-            <div className="mx-auto max-w-7xl">
-
-                {/* Section Heading */}
-                <div className="mx-auto mb-12 max-w-2xl text-center">
-                    <span className="mb-4 inline-block rounded-full border border-[#F0DDCD] bg-[#FFFCF8] px-5 py-2 text-sm font-semibold text-[#C62828]">
+        <section className="w-full min-w-0 bg-white px-4 py-8 sm:px-5 sm:py-10 md:px-8 md:py-12 lg:py-16">
+            <div className="mx-auto w-full max-w-7xl min-w-0">
+                <div className="mx-auto mb-10 max-w-2xl text-center sm:mb-12">
+                    <span className="mb-4 inline-block rounded-full border border-[#F0DDCD] bg-[#FFFCF8] px-4 py-2 text-xs font-semibold text-[#C62828] sm:px-5 sm:text-sm">
                         Our Special Selection
                     </span>
-
                     <h2 className="text-3xl font-extrabold text-[#8B1E1E] sm:text-4xl lg:text-5xl">
                         Featured{" "}
                         <span className="text-[#F07818]">
                             Menu Items
                         </span>
                     </h2>
-
-                    <p className="mt-5 text-base leading-8 text-[#765B50] md:text-lg">
+                    <p className="mt-4 text-sm leading-7 text-[#765B50] sm:mt-5 sm:text-base sm:leading-8 md:text-lg">
                         Explore delicious pizzas from our local vendors.
                         Find your favorite flavor and enjoy every bite.
                     </p>
                 </div>
-
-                {/* Loading State */}
                 {loading && (
-                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
                         {[1, 2, 3, 4, 5, 6].map((item) => (
                             <div
                                 key={item}
-                                className="h-95 animate-pulse rounded-2xl bg-[#FCE9DC]"
+                                className="h-80 min-w-0 animate-pulse rounded-2xl bg-[#FCE9DC] sm:h-95"
                             />
                         ))}
                     </div>
                 )}
-
-                {/* Error State */}
                 {!loading && error && (
-                    <p className="py-10 text-center text-red-600">
+                    <p className="wrap-break-words py-10 text-center text-sm text-red-600 sm:text-base">
                         {error}
                     </p>
                 )}
-
-                {/* Empty State */}
                 {!loading && !error && items.length === 0 && (
-                    <div className="rounded-2xl border border-[#F0DDCD] bg-[#FFFCF8] px-5 py-12 text-center">
+                    <div className="rounded-2xl border border-[#F0DDCD] bg-[#FFFCF8] px-4 py-10 text-center sm:px-5 sm:py-12">
                         <Pizza
                             size={48}
                             className="mx-auto mb-4 text-[#C62828]"
                         />
-
-                        <h3 className="text-xl font-bold text-[#8B1E1E]">
+                        <h3 className="text-lg font-bold text-[#8B1E1E] sm:text-xl">
                             No Featured Pizzas Yet!
                         </h3>
-
                         <p className="mt-2 text-sm text-[#765B50]">
                             Our delicious pizzas will appear here soon.
                         </p>
                     </div>
                 )}
-
-                {/* Menu Cards */}
                 {!loading && !error && items.length > 0 && (
                     <>
-                        <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
+                        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 lg:gap-7">
                             {items.map((item) => (
                                 <div
                                     key={item._id}
-                                    className="group overflow-hidden rounded-2xl border border-[#F0DDCD] bg-[#FFFCF8] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#8B1E1E]/10"
+                                    className="group min-w-0 overflow-hidden rounded-2xl border border-[#F0DDCD] bg-[#FFFCF8] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#8B1E1E]/10"
                                 >
                                     {/* Pizza Image */}
-                                    <div className="relative h-56 overflow-hidden bg-[#FCE9DC]">
+                                    <div className="relative h-52 overflow-hidden bg-[#FCE9DC] sm:h-56">
                                         {item.image ? (
                                             <Image
                                                 src={item.image}
@@ -136,52 +114,43 @@ const FeaturedMenuItems = () => {
                                                 />
                                             </div>
                                         )}
-
-                                        {/* Category Badge */}
-                                        <span className="absolute left-4 top-4 rounded-full bg-[#C62828] px-4 py-2 text-xs font-semibold text-white shadow-md">
+                                        <span className="absolute left-3 top-3 max-w-[85%] truncate rounded-full bg-[#C62828] px-3 py-2 text-xs font-semibold text-white shadow-md sm:left-4 sm:top-4 sm:px-4">
                                             {item.category}
                                         </span>
                                     </div>
-
-                                    {/* Card Content */}
-                                    <div className="p-5">
-                                        <div className="mb-3 flex items-start justify-between gap-3">
-                                            <h3 className="text-xl font-bold text-[#8B1E1E] transition-colors group-hover:text-[#C62828]">
+                                    <div className="min-w-0 p-4 sm:p-5">
+                                        <div className="mb-3 flex min-w-0 flex-wrap items-start justify-between gap-2">
+                                            <h3 className="min-w-0 flex-1 wrap-break-words text-lg font-bold text-[#8B1E1E] transition-colors group-hover:text-[#C62828] sm:text-xl">
                                                 {item.name}
                                             </h3>
-
-                                            <p className="shrink-0 text-lg font-extrabold text-[#F07818]">
+                                            <p className="shrink-0 text-base font-extrabold text-[#F07818] sm:text-lg">
                                                 ৳{Number(item.price).toFixed(2)}
                                             </p>
                                         </div>
-
-                                        {/* Location */}
-                                        <div className="mb-3 flex items-center gap-2 text-sm text-[#765B50]">
+                                        <div className="mb-3 flex min-w-0 items-start gap-2 text-sm text-[#765B50]">
                                             <MapPin
                                                 size={17}
-                                                className="shrink-0 text-[#C62828]"
+                                                className="mt-0.5 shrink-0 text-[#C62828]"
                                             />
-                                            <span>{item.location}</span>
+                                            <span className="min-w-0 wrap-break-words">
+                                                {item.location}
+                                            </span>
                                         </div>
-
-                                        {/* Vendor Information */}
-                                        <div className="mb-5 flex items-center gap-2 border-t border-[#F0DDCD] pt-4 text-sm text-[#765B50]">
+                                        <div className="mb-5 flex min-w-0 items-start gap-2 border-t border-[#F0DDCD] pt-4 text-sm text-[#765B50]">
                                             <Store
                                                 size={17}
-                                                className="shrink-0 text-[#C62828]"
+                                                className="mt-0.5 shrink-0 text-[#C62828]"
                                             />
-                                            <span>
+                                            <span className="min-w-0 wrap-break-words">
                                                 By{" "}
                                                 <span className="font-semibold text-[#8B1E1E]">
                                                     {item.vendorName}
                                                 </span>
                                             </span>
                                         </div>
-
-                                        {/* View Details Button */}
                                         <Link
                                             href={`/menu/${item._id}`}
-                                            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#C62828] px-5 py-3 font-semibold text-white transition-all duration-300 hover:bg-[#8B1E1E]"
+                                            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#C62828] px-4 py-3 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#8B1E1E] sm:text-base"
                                         >
                                             View Details
                                             <ArrowRight size={18} />
@@ -190,12 +159,10 @@ const FeaturedMenuItems = () => {
                                 </div>
                             ))}
                         </div>
-
-                        {/* View All Menu */}
-                        <div className="mt-12 text-center">
+                        <div className="mt-10 text-center sm:mt-12">
                             <Link
                                 href="/menu"
-                                className="inline-flex items-center gap-2 rounded-xl border-2 border-[#C62828] px-7 py-3 font-bold text-[#C62828] transition-all duration-300 hover:bg-[#C62828] hover:text-white"
+                                className="inline-flex w-full max-w-full items-center justify-center gap-2 rounded-xl border-2 border-[#C62828] px-5 py-3 text-sm font-bold text-[#C62828] transition-all duration-300 hover:bg-[#C62828] hover:text-white sm:w-auto sm:px-7 sm:text-base"
                             >
                                 Explore All Pizzas
                                 <ArrowRight size={19} />
@@ -207,5 +174,4 @@ const FeaturedMenuItems = () => {
         </section>
     );
 };
-
 export default FeaturedMenuItems;

@@ -1,41 +1,30 @@
 
 "use client";
-
 import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { toast } from "react-toastify";
 import { Search, X } from "lucide-react";
-
 const MenuPage = () => {
     const [items, setItems] = useState([]);
     const [search, setSearch] = useState("");
     const [status, setStatus] = useState("all");
     const [loading, setLoading] = useState(true);
-
-    // Fetch menu items with Search and Status Filter
     useEffect(() => {
         let ignore = false;
-
         const loadItems = async () => {
             try {
                 setLoading(true);
-
                 const params = new URLSearchParams();
-
                 if (search.trim()) {
                     params.set("search", search.trim());
                 }
-
                 if (status !== "all") {
                     params.set("status", status);
                 }
-
                 const query = params.toString();
-
                 const result = await apiFetch(
                     `/admin/menu-items${query ? `?${query}` : ""}`
                 );
-
                 if (!ignore) {
                     setItems(result.data || []);
                 }
@@ -49,15 +38,11 @@ const MenuPage = () => {
                 }
             }
         };
-
         loadItems();
-
         return () => {
             ignore = true;
         };
     }, [search, status]);
-
-    // Approve or Reject Menu Item
     const updateStatus = async (id, newStatus) => {
         try {
             await apiFetch(`/admin/menu-items/${id}/status`, {
@@ -69,20 +54,17 @@ const MenuPage = () => {
                     status: newStatus,
                 }),
             });
-
             toast.success(`Item ${newStatus.toLowerCase()}!`);
-
-            // Update the item without reloading the page
             setItems((previousItems) =>
                 previousItems.map((item) =>
                     item._id === id
                         ? {
-                              ...item,
-                              status: newStatus,
-                              ...(newStatus === "Rejected" && {
-                                  isAvailable: false,
-                              }),
-                          }
+                            ...item,
+                            status: newStatus,
+                            ...(newStatus === "Rejected" && {
+                                isAvailable: false,
+                            }),
+                        }
                         : item
                 )
             );
@@ -90,21 +72,15 @@ const MenuPage = () => {
             toast.error(error.message);
         }
     };
-
-    // Delete Menu Item
     const deleteItem = async (id) => {
         if (!window.confirm("Are you sure you want to delete this item?")) {
             return;
         }
-
         try {
             await apiFetch(`/admin/menu-items/${id}`, {
                 method: "DELETE",
             });
-
             toast.success("Menu item deleted!");
-
-            // Remove deleted item from the page
             setItems((previousItems) =>
                 previousItems.filter((item) => item._id !== id)
             );
@@ -112,52 +88,41 @@ const MenuPage = () => {
             toast.error(error.message);
         }
     };
-
     return (
         <div className="space-y-6">
-
-            {/* Heading */}
             <div>
                 <h2 className="text-2xl font-black text-[#8B1E1E]">
                     Manage Menu Items
                 </h2>
-
                 <p className="mt-2 text-sm text-[#80675B]">
                     Review and manage all submitted menu items.
                 </p>
             </div>
-
-            {/* Advanced Search and Filter */}
             <div className="flex flex-col gap-3 sm:flex-row">
-
-                {/* Search Input */}
-                <div className="flex h-11 flex-1 items-center gap-3 rounded-xl border border-[#EAD7C7] bg-white px-4 focus-within:border-[#C62828]">
-                    <Search size={19} className="text-[#80675B]" />
-
+                <div className="flex h-11 min-w-0 flex-1 items-center gap-3 rounded-xl border border-[#EAD7C7] bg-white px-4 focus-within:border-[#C62828]">
+                    <Search size={19} className="shrink-0 text-[#80675B]" />
                     <input
                         type="text"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Search item, category, vendor or location..."
-                        className="w-full bg-transparent outline-none"
+                        className="w-full min-w-0 bg-transparent outline-none"
                     />
-
                     {search && (
                         <button
                             type="button"
                             onClick={() => setSearch("")}
                             aria-label="Clear search"
+                            className="shrink-0"
                         >
                             <X size={18} className="text-[#80675B]" />
                         </button>
                     )}
                 </div>
-
-                {/* Status Filter */}
                 <select
                     value={status}
                     onChange={(e) => setStatus(e.target.value)}
-                    className="h-11 rounded-xl border border-[#EAD7C7] bg-white px-4 outline-none focus:border-[#C62828]"
+                    className="h-11 w-full rounded-xl border border-[#EAD7C7] bg-white px-4 outline-none focus:border-[#C62828] sm:w-auto"
                 >
                     <option value="all">All Status</option>
                     <option value="Pending">Pending</option>
@@ -165,13 +130,9 @@ const MenuPage = () => {
                     <option value="Rejected">Rejected</option>
                 </select>
             </div>
-
-            {/* Result Count */}
             <p className="text-sm font-medium text-[#80675B]">
                 {items.length} menu items found
             </p>
-
-            {/* Loading */}
             {loading && (
                 <div className="rounded-xl bg-white p-8 text-center">
                     <p className="font-semibold text-[#8B1E1E]">
@@ -179,13 +140,9 @@ const MenuPage = () => {
                     </p>
                 </div>
             )}
-
-            {/* Menu Table */}
             {!loading && (
                 <div className="overflow-x-auto rounded-2xl border border-[#F0DDCD] bg-white">
-
-                    <table className="w-full text-left text-sm">
-
+                    <table className="w-full min-w-238 text-left text-sm">
                         <thead className="bg-[#FFF9F2] text-[#8B1E1E]">
                             <tr>
                                 <th className="p-4">Item Name</th>
@@ -197,7 +154,6 @@ const MenuPage = () => {
                                 <th className="p-4">Action</th>
                             </tr>
                         </thead>
-
                         <tbody>
                             {items.map((item) => (
                                 <tr
@@ -207,80 +163,72 @@ const MenuPage = () => {
                                     <td className="p-4 font-semibold">
                                         {item.name}
                                     </td>
-
                                     <td className="p-4">
                                         {item.category}
                                     </td>
-
                                     <td className="p-4">
                                         {item.vendorName || "N/A"}
                                     </td>
-
                                     <td className="p-4">
                                         {item.location || "N/A"}
                                     </td>
-
                                     <td className="p-4">
                                         ৳{item.price}
                                     </td>
-
                                     <td className="p-4">
                                         <span
-                                            className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                                                item.status === "Approved"
+                                            className={`rounded-full px-3 py-1 text-xs font-semibold ${item.status === "Approved"
                                                     ? "bg-green-100 text-green-700"
                                                     : item.status === "Rejected"
-                                                      ? "bg-red-100 text-red-700"
-                                                      : "bg-yellow-100 text-yellow-700"
-                                            }`}
+                                                        ? "bg-red-100 text-red-700"
+                                                        : "bg-yellow-100 text-yellow-700"
+                                                }`}
                                         >
                                             {item.status}
                                         </span>
                                     </td>
-
-                                    <td className="space-x-2 p-4">
-
-                                        {item.status !== "Approved" && (
+                                    <td className="p-4">
+                                        <div className="flex flex-wrap gap-2">
+                                            {item.status !== "Approved" && (
+                                                <button
+                                                    onClick={() =>
+                                                        updateStatus(
+                                                            item._id,
+                                                            "Approved"
+                                                        )
+                                                    }
+                                                    className="rounded-lg bg-green-600 px-3 py-2 text-white"
+                                                >
+                                                    Approve
+                                                </button>
+                                            )}
+                                            {item.status !== "Rejected" && (
+                                                <button
+                                                    onClick={() =>
+                                                        updateStatus(
+                                                            item._id,
+                                                            "Rejected"
+                                                        )
+                                                    }
+                                                    className="rounded-lg bg-orange-600 px-3 py-2 text-white"
+                                                >
+                                                    Reject
+                                                </button>
+                                            )}
                                             <button
                                                 onClick={() =>
-                                                    updateStatus(
-                                                        item._id,
-                                                        "Approved"
-                                                    )
+                                                    deleteItem(item._id)
                                                 }
-                                                className="rounded-lg bg-green-600 px-3 py-2 text-white"
+                                                className="rounded-lg bg-red-600 px-3 py-2 text-white"
                                             >
-                                                Approve
+                                                Delete
                                             </button>
-                                        )}
-
-                                        {item.status !== "Rejected" && (
-                                            <button
-                                                onClick={() =>
-                                                    updateStatus(
-                                                        item._id,
-                                                        "Rejected"
-                                                    )
-                                                }
-                                                className="rounded-lg bg-orange-600 px-3 py-2 text-white"
-                                            >
-                                                Reject
-                                            </button>
-                                        )}
-
-                                        <button
-                                            onClick={() => deleteItem(item._id)}
-                                            className="rounded-lg bg-red-600 px-3 py-2 text-white"
-                                        >
-                                            Delete
-                                        </button>
+                                        </div>
                                     </td>
                                 </tr>
                             ))}
                         </tbody>
                     </table>
-
-                    {/* Empty State */}
                     {items.length === 0 && (
                         <p className="p-8 text-center text-[#80675B]">
                             No menu items found. Try another search or filter.
@@ -291,5 +239,4 @@ const MenuPage = () => {
         </div>
     );
 };
-
 export default MenuPage;

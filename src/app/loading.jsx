@@ -1,18 +1,15 @@
 
 import { Loader2 } from "lucide-react";
-
 export default function Loading({
     message = "Please wait...",
     fullPage = false,
 }) {
     return (
         <div
-            className={`flex flex-col items-center justify-center gap-3 ${
-                fullPage ? "min-h-[70vh]" : "py-12"
-            }`}
+            className={`flex flex-col items-center justify-center gap-3 ${fullPage ? "min-h-[70vh]" : "py-12"
+                }`}
         >
             <Loader2 className="h-10 w-10 animate-spin text-[#C62828]" />
-
             <p className="text-sm font-medium text-[#765B50]">
                 {message}
             </p>

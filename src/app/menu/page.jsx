@@ -1,6 +1,5 @@
 
 "use client";
-
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Image from "next/image";
@@ -14,7 +13,6 @@ import {
     X,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
-
 const categories = [
     "All",
     "Classic Pizzas",
@@ -24,53 +22,39 @@ const categories = [
     "Sides & Appetizers",
     "Beverages & Desserts",
 ];
-
 const MenuContent = () => {
     const searchParams = useSearchParams();
-
     const selectedCategory = searchParams.get("category") || "";
-
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [searchTerm, setSearchTerm] = useState("");
     const [sortOrder, setSortOrder] = useState("");
-
-    // Fetch menu items with search, category and sorting
     useEffect(() => {
         let ignore = false;
-
         const fetchMenuItems = async () => {
             try {
                 setLoading(true);
                 setError("");
-
                 const params = new URLSearchParams();
-
                 if (searchTerm.trim()) {
                     params.set("search", searchTerm.trim());
                 }
-
                 if (selectedCategory) {
                     params.set("category", selectedCategory);
                 }
-
                 if (sortOrder) {
                     params.set("sort", sortOrder);
                 }
-
                 const query = params.toString();
-
                 const result = await apiFetch(
                     `/menuItems${query ? `?${query}` : ""}`
                 );
-
                 if (!ignore) {
                     setItems(Array.isArray(result) ? result : []);
                 }
             } catch (error) {
                 console.error("Menu fetch error:", error);
-
                 if (!ignore) {
                     setError(
                         "Unable to load menu items. Please try again later."
@@ -82,25 +66,19 @@ const MenuContent = () => {
                 }
             }
         };
-
         fetchMenuItems();
-
         return () => {
             ignore = true;
         };
     }, [searchTerm, selectedCategory, sortOrder]);
-
     return (
-        <section className="min-h-screen bg-[#FFF9F2] px-5 py-16 md:px-8 md:py-20">
-            <div className="mx-auto max-w-7xl">
-
-                {/* Page Heading */}
-                <div className="mb-10 text-center">
-                    <span className="mb-4 inline-block rounded-full border border-[#F0DDCD] bg-[#FFFCF8] px-5 py-2 text-sm font-semibold text-[#C62828]">
+        <section className="min-h-screen min-w-0 bg-white px-3 py-10 sm:px-5 sm:py-16 md:px-8 md:py-20">
+            <div className="mx-auto max-w-7xl min-w-0">
+                <div className="mb-8 text-center sm:mb-10">
+                    <span className="mb-4 inline-block rounded-full border border-[#F0DDCD] bg-[#FFFCF8] px-4 py-2 text-xs font-semibold text-[#C62828] sm:px-5 sm:text-sm">
                         Explore Our Delicious Menu
                     </span>
-
-                    <h1 className="text-3xl font-extrabold text-[#8B1E1E] sm:text-4xl lg:text-5xl">
+                    <h1 className="wrap-break-words text-3xl font-extrabold text-[#8B1E1E] sm:text-4xl lg:text-5xl">
                         {selectedCategory ? (
                             selectedCategory
                         ) : (
@@ -112,39 +90,33 @@ const MenuContent = () => {
                             </>
                         )}
                     </h1>
-
-                    <p className="mx-auto mt-5 max-w-2xl text-base leading-8 text-[#765B50] md:text-lg">
+                    <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-[#765B50] sm:mt-5 sm:text-base sm:leading-8 md:text-lg">
                         Discover delicious food from our trusted local vendors.
                         Choose your favorite and enjoy every bite.
                     </p>
-
                     {selectedCategory && (
                         <Link
                             href="/menu"
-                            className="mt-6 inline-flex items-center gap-2 rounded-xl border-2 border-[#C62828] px-6 py-2.5 font-semibold text-[#C62828] transition-colors hover:bg-[#C62828] hover:text-white"
+                            className="mt-6 inline-flex items-center gap-2 rounded-xl border-2 border-[#C62828] px-5 py-2.5 font-semibold text-[#C62828] transition-colors hover:bg-[#C62828] hover:text-white sm:px-6"
                         >
                             <Pizza size={18} />
                             View All Menu
                         </Link>
                     )}
                 </div>
-
-                {/* Advanced Search */}
-                <div className="mb-6">
-                    <div className="flex items-center gap-3 rounded-xl border border-[#EAD7C7] bg-[#FFFCF8] px-4 py-3 shadow-sm transition-all focus-within:border-[#C62828] focus-within:ring-2 focus-within:ring-[#C62828]/10">
+                <div className="mb-6 min-w-0">
+                    <div className="flex min-w-0 items-center gap-3 rounded-xl border border-[#EAD7C7] bg-[#FFFCF8] px-3 py-3 shadow-sm transition-all focus-within:border-[#C62828] focus-within:ring-2 focus-within:ring-[#C62828]/10 sm:px-4">
                         <Search
                             size={20}
                             className="shrink-0 text-[#80675B]"
                         />
-
                         <input
                             type="text"
                             placeholder="Search pizzas, categories, vendors or locations..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full bg-transparent text-sm text-[#3D2924] outline-none placeholder:text-[#A18B7D]"
+                            className="min-w-0 flex-1 bg-transparent text-sm text-[#3D2924] outline-none placeholder:text-[#A18B7D]"
                         />
-
                         {searchTerm && (
                             <button
                                 type="button"
@@ -157,37 +129,31 @@ const MenuContent = () => {
                         )}
                     </div>
                 </div>
-
-                {/* Price Sorting */}
-                <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
+                <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                     <label
                         htmlFor="priceSort"
                         className="font-semibold text-[#8B1E1E]"
                     >
                         Sort by Price:
                     </label>
-
                     <select
                         id="priceSort"
                         value={sortOrder}
                         onChange={(e) => setSortOrder(e.target.value)}
-                        className="rounded-xl border border-[#EAD7C7] bg-[#FFFCF8] px-5 py-3 text-sm font-semibold text-[#765B50] outline-none focus:border-[#C62828]"
+                        className="w-full rounded-xl border border-[#EAD7C7] bg-[#FFFCF8] px-4 py-3 text-sm font-semibold text-[#765B50] outline-none focus:border-[#C62828] sm:w-auto sm:px-5"
                     >
                         <option value="">Default Sorting</option>
                         <option value="low">Price: Low to High</option>
                         <option value="high">Price: High to Low</option>
                     </select>
                 </div>
-
-                {/* Category Filter */}
-                <div className="mb-10 flex flex-wrap items-center gap-3">
+                <div className="mb-8 flex flex-wrap items-center gap-2 sm:mb-10 sm:gap-3">
                     {categories.map((category) => {
                         const isActive =
                             category === "All"
                                 ? !selectedCategory
                                 : selectedCategory.toLowerCase() ===
-                                  category.toLowerCase();
-
+                                category.toLowerCase();
                         return (
                             <Link
                                 key={category}
@@ -196,53 +162,43 @@ const MenuContent = () => {
                                         ? "/menu"
                                         : `/menu?category=${encodeURIComponent(category)}`
                                 }
-                                className={`rounded-full border px-5 py-2.5 text-sm font-semibold transition-all duration-200 ${
-                                    isActive
+                                className={`rounded-full border px-3 py-2 text-xs font-semibold transition-all duration-200 sm:px-5 sm:py-2.5 sm:text-sm ${isActive
                                         ? "border-[#8B1E1E] bg-[#8B1E1E] text-white shadow-md"
                                         : "border-[#EAD7C7] bg-[#FFFCF8] text-[#765B50] hover:border-[#C62828] hover:bg-[#FCE9DC] hover:text-[#C62828]"
-                                }`}
+                                    }`}
                             >
                                 {category}
                             </Link>
                         );
                     })}
                 </div>
-
-                {/* Loading State */}
                 {loading && (
-                    <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-7 lg:grid-cols-3">
                         {[1, 2, 3, 4, 5, 6].map((item) => (
                             <div
                                 key={item}
-                                className="h-95 animate-pulse rounded-2xl bg-[#FCE9DC]"
+                                className="h-80 animate-pulse rounded-2xl bg-[#FCE9DC] sm:h-95"
                             />
                         ))}
                     </div>
                 )}
-
-                {/* Error State */}
                 {!loading && error && (
-                    <p className="py-10 text-center text-red-600">
+                    <p className="wrap-break-words py-10 text-center text-red-600">
                         {error}
                     </p>
                 )}
-
-                {/* Empty State */}
                 {!loading && !error && items.length === 0 && (
-                    <div className="rounded-2xl border border-[#F0DDCD] bg-[#FFFCF8] px-5 py-12 text-center">
+                    <div className="rounded-2xl border border-[#F0DDCD] bg-[#FFFCF8] px-4 py-10 text-center sm:px-5 sm:py-12">
                         <Pizza
                             size={50}
                             className="mx-auto mb-4 text-[#C62828]"
                         />
-
                         <h2 className="text-xl font-bold text-[#8B1E1E]">
                             No Menu Items Found!
                         </h2>
-
                         <p className="mt-2 text-sm text-[#765B50]">
                             No results found. Try another search or category.
                         </p>
-
                         <button
                             onClick={() => {
                                 setSearchTerm("");
@@ -254,32 +210,26 @@ const MenuContent = () => {
                         </button>
                     </div>
                 )}
-
-                {/* Menu Cards */}
                 {!loading && !error && items.length > 0 && (
                     <>
                         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
                             <p className="text-sm font-medium text-[#765B50]">
                                 {items.length} delicious finds
                             </p>
-
                             <p className="text-xs text-[#A18B7D]">
                                 Made by our trusted local vendors
                             </p>
                         </div>
-
-                        <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
+                        <div className="grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-7 lg:grid-cols-3">
                             {items.map((item) => (
                                 <div
                                     key={item._id}
-                                    className={`group overflow-hidden rounded-2xl border bg-[#FFFCF8] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#8B1E1E]/10 ${
-                                        item.isPremium
+                                    className={`group min-w-0 overflow-hidden rounded-2xl border bg-[#FFFCF8] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#8B1E1E]/10 ${item.isPremium
                                             ? "border-[#F07818]"
                                             : "border-[#F0DDCD]"
-                                    }`}
+                                        }`}
                                 >
-                                    {/* Pizza Image */}
-                                    <div className="relative h-56 overflow-hidden bg-[#FCE9DC]">
+                                    <div className="relative h-52 overflow-hidden bg-[#FCE9DC] sm:h-56">
                                         {item.image ? (
                                             <Image
                                                 src={item.image}
@@ -297,49 +247,40 @@ const MenuContent = () => {
                                                 />
                                             </div>
                                         )}
-
-                                        <span className="absolute left-4 top-4 rounded-full bg-[#C62828] px-4 py-2 text-xs font-semibold text-white shadow-md">
+                                        <span className="absolute left-3 top-3 max-w-[90%] rounded-full bg-[#C62828] px-3 py-2 text-xs font-semibold text-white shadow-md sm:left-4 sm:top-4 sm:px-4">
                                             {item.category}
                                         </span>
                                     </div>
-
-                                    {/* Card Content */}
-                                    <div className="p-5">
-                                        <div className="mb-3 flex items-start justify-between gap-3">
-                                            <h2 className="text-xl font-bold text-[#8B1E1E] transition-colors group-hover:text-[#C62828]">
+                                    <div className="min-w-0 p-4 sm:p-5">
+                                        <div className="mb-3 flex min-w-0 flex-wrap items-start justify-between gap-2">
+                                            <h2 className="min-w-0 flex-1 wrap-break-words text-lg font-bold text-[#8B1E1E] transition-colors group-hover:text-[#C62828] sm:text-xl">
                                                 {item.name}
                                             </h2>
-
-                                            <p className="shrink-0 text-lg font-extrabold text-[#F07818]">
+                                            <p className="shrink-0 text-base font-extrabold text-[#F07818] sm:text-lg">
                                                 ৳{Number(item.price).toFixed(2)}
                                             </p>
                                         </div>
-
-                                        {/* Location */}
-                                        <div className="mb-3 flex items-center gap-2 text-sm text-[#765B50]">
+                                        <div className="mb-3 flex min-w-0 items-start gap-2 text-sm text-[#765B50]">
                                             <MapPin
                                                 size={17}
-                                                className="shrink-0 text-[#C62828]"
+                                                className="mt-0.5 shrink-0 text-[#C62828]"
                                             />
-                                            <span>{item.location}</span>
+                                            <span className="min-w-0 wrap-break-words">
+                                                {item.location}
+                                            </span>
                                         </div>
-
-                                        {/* Vendor */}
-                                        <div className="mb-5 flex items-center gap-2 border-t border-[#F0DDCD] pt-4 text-sm text-[#765B50]">
+                                        <div className="mb-5 flex min-w-0 items-start gap-2 border-t border-[#F0DDCD] pt-4 text-sm text-[#765B50]">
                                             <Store
                                                 size={17}
-                                                className="shrink-0 text-[#C62828]"
+                                                className="mt-0.5 shrink-0 text-[#C62828]"
                                             />
-
-                                            <span>
+                                            <span className="min-w-0 wrap-break-words">
                                                 By{" "}
                                                 <span className="font-semibold text-[#8B1E1E]">
                                                     {item.vendorName}
                                                 </span>
                                             </span>
                                         </div>
-
-                                        {/* View Details */}
                                         <Link
                                             href={`/menu/${item._id}`}
                                             className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#C62828] px-5 py-3 font-semibold text-white transition-colors duration-300 hover:bg-[#8B1E1E]"
@@ -357,7 +298,6 @@ const MenuContent = () => {
         </section>
     );
 };
-
 const MenuPage = () => {
     return (
         <Suspense
@@ -369,5 +309,4 @@ const MenuPage = () => {
         </Suspense>
     );
 };
-
 export default MenuPage;

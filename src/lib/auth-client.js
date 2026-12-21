@@ -1,7 +1,6 @@
 
 import { createAuthClient } from "better-auth/react";
 import { inferAdditionalFields, jwtClient } from "better-auth/client/plugins";
-
 export const authClient = createAuthClient({
   plugins: [
     inferAdditionalFields({
@@ -14,5 +13,4 @@ export const authClient = createAuthClient({
     jwtClient()
   ],
 });
-
 export const { signIn, signUp, useSession } = authClient;

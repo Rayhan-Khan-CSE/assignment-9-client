@@ -1,3 +1,4 @@
+
 "use client";
 import { useState } from "react";
 import Link from "next/link";
@@ -76,10 +77,11 @@ function NavSection({ label, items, pathname }) {
                                 <SidebarMenuButton
                                     isActive={isActive(pathname, item.href)}
                                     tooltip={item.title}
+                                    className="min-w-0"
                                     render={<Link href={item.href} />}
                                 >
-                                    <Icon />
-                                    <span>{item.title}</span>
+                                    <Icon className="shrink-0" />
+                                    <span className="truncate">{item.title}</span>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
                         );
@@ -113,15 +115,22 @@ const DashboardSidebar = () => {
         }
     };
     return (
-        <Sidebar collapsible="none" className="h-svh sticky top-0">
+        <Sidebar
+            collapsible="none"
+            className="sticky top-0 h-svh min-w-0 bg-[#FFF9F2]"
+        >
             <SidebarHeader className="border-b border-sidebar-border">
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" render={<Link href="/" />}>
+                        <SidebarMenuButton
+                            size="lg"
+                            className="min-w-0"
+                            render={<Link href="/" />}
+                        >
                             <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#C62828] text-white">
                                 <Pizza className="size-5" />
                             </div>
-                            <div className="grid flex-1 text-left leading-tight">
+                            <div className="grid min-w-0 flex-1 text-left leading-tight">
                                 <span className="truncate text-base font-extrabold text-[#8B1E1E]">
                                     Pizza<span className="text-[#F07818]">Hub</span>
                                 </span>
@@ -133,19 +142,22 @@ const DashboardSidebar = () => {
                     </SidebarMenuItem>
                 </SidebarMenu>
             </SidebarHeader>
-            <SidebarContent>
+            <SidebarContent className="min-w-0 overflow-y-auto">
                 <NavSection
                     label={roleNavigation.label}
                     items={roleNavigation.items}
                     pathname={pathname}
                 />
             </SidebarContent>
-            <SidebarFooter className="border-t border-sidebar-border">
+            <SidebarFooter className="min-w-0 border-t border-sidebar-border">
                 {user && (
-                    <div className="flex items-center gap-2 rounded-lg px-2 py-1.5 group-data-[collapsible=icon]:hidden">
-                        <Avatar className="size-8">
+                    <div className="flex min-w-0 items-center gap-2 rounded-lg px-2 py-1.5 group-data-[collapsible=icon]:hidden">
+                        <Avatar className="size-8 shrink-0">
                             {user.image && (
-                                <AvatarImage src={user.image} alt={user.name || "User"} />
+                                <AvatarImage
+                                    src={user.image}
+                                    alt={user.name || "User"}
+                                />
                             )}
                             <AvatarFallback className="bg-[#FCE9DC] font-bold text-[#C62828]">
                                 {user.name?.charAt(0)?.toUpperCase() || "P"}
@@ -159,7 +171,10 @@ const DashboardSidebar = () => {
                                 {user.email}
                             </p>
                         </div>
-                        <Badge variant="secondary" className="capitalize">
+                        <Badge
+                            variant="secondary"
+                            className="shrink-0 capitalize"
+                        >
                             {role}
                         </Badge>
                     </div>
@@ -168,10 +183,11 @@ const DashboardSidebar = () => {
                     <SidebarMenuItem>
                         <SidebarMenuButton
                             tooltip="Back to storefront"
+                            className="min-w-0"
                             render={<Link href="/" />}
                         >
-                            <ArrowLeft />
-                            <span>Back to storefront</span>
+                            <ArrowLeft className="shrink-0" />
+                            <span className="truncate">Back to storefront</span>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                     {user && (
@@ -180,9 +196,10 @@ const DashboardSidebar = () => {
                                 tooltip="Sign out"
                                 onClick={handleSignOut}
                                 disabled={signingOut}
+                                className="min-w-0"
                             >
-                                <LogOut />
-                                <span>
+                                <LogOut className="shrink-0" />
+                                <span className="truncate">
                                     {signingOut ? "Signing out..." : "Sign out"}
                                 </span>
                             </SidebarMenuButton>

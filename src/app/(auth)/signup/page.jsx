@@ -129,7 +129,7 @@ const SignUpPage = () => {
         }
     };
     return (
-        <main className="min-h-screen bg-[#FFF9F2] px-3 py-5 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+        <main className="min-h-screen bg-white px-3 py-5 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
             <div className="mx-auto grid w-full max-w-7xl overflow-hidden rounded-3xl border border-[#F0DDCD] bg-white shadow-2xl shadow-[#8B1E1E]/10 lg:grid-cols-2">
                 <section className="relative flex flex-col overflow-hidden bg-[#8B1E1E] p-6 text-white sm:p-10 lg:min-h-180 lg:p-10 xl:p-12">
                     <div

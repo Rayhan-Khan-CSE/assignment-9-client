@@ -1,8 +1,6 @@
 
 "use client";
-
 import { useEffect, useState } from "react";
-
 import {
     ShoppingBag,
     Clock,
@@ -10,10 +8,8 @@ import {
     XCircle,
     Loader2,
 } from "lucide-react";
-
 import { apiFetch } from "@/lib/api";
 import { toast } from "react-toastify";
-
 import {
     ResponsiveContainer,
     PieChart,
@@ -22,9 +18,7 @@ import {
     Tooltip,
     Legend,
 } from "recharts";
-
 const COLORS = ["#F07818", "#16A34A", "#DC2626"];
-
 const Overview = () => {
     const [stats, setStats] = useState({
         totalOrders: 0,
@@ -32,16 +26,12 @@ const Overview = () => {
         acceptedOrders: 0,
         rejectedOrders: 0,
     });
-
     const [loading, setLoading] = useState(true);
-
     useEffect(() => {
         let ignore = false;
-
         const fetchDashboard = async () => {
             try {
                 const result = await apiFetch("/customer/dashboard");
-
                 if (!ignore) {
                     setStats(result.stats);
                 }
@@ -55,14 +45,11 @@ const Overview = () => {
                 }
             }
         };
-
         fetchDashboard();
-
         return () => {
             ignore = true;
         };
     }, []);
-
     const statCards = [
         {
             title: "Total Orders",
@@ -93,7 +80,6 @@ const Overview = () => {
             bg: "bg-red-100",
         },
     ];
-
     const orderChartData = [
         {
             name: "Pending",
@@ -108,51 +94,44 @@ const Overview = () => {
             value: Number(stats.rejectedOrders) || 0,
         },
     ];
-
     if (loading) {
         return (
             <div className="flex min-h-75 items-center justify-center">
-                <Loader2 className="animate-spin text-[#C62828]" size={35} />
+                <Loader2
+                    className="animate-spin text-[#C62828]"
+                    size={35}
+                />
             </div>
         );
     }
-
     return (
-        <div className="space-y-6">
-
-            {/* Heading */}
+        <div className="min-w-0 space-y-6">
             <div>
                 <h1 className="text-2xl font-bold text-[#8B1E1E]">
                     Customer Overview
                 </h1>
-
                 <p className="mt-2 text-sm text-[#80675B]">
                     Track your orders and enjoy your favorite pizzas.
                 </p>
             </div>
-
-            {/* Statistics */}
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
                 {statCards.map((card) => {
                     const Icon = card.icon;
-
                     return (
                         <div
                             key={card.title}
-                            className="rounded-2xl border border-[#F0DDCD] bg-[#FFFCF8] p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+                            className="min-w-0 rounded-2xl border border-[#F0DDCD] bg-[#FFFCF8] p-4 shadow-sm transition hover:-translate-y-1 hover:shadow-md sm:p-5"
                         >
-                            <div className="flex items-center justify-between">
-                                <div>
+                            <div className="flex items-center justify-between gap-3">
+                                <div className="min-w-0">
                                     <p className="text-sm text-[#80675B]">
                                         {card.title}
                                     </p>
-
                                     <h2 className="mt-3 text-3xl font-bold text-[#3D2924]">
                                         {card.value ?? 0}
                                     </h2>
                                 </div>
-
-                                <div className={`rounded-xl p-3 ${card.bg}`}>
+                                <div className={`shrink-0 rounded-xl p-3 ${card.bg}`}>
                                     <Icon className={card.color} size={25} />
                                 </div>
                             </div>
@@ -160,14 +139,11 @@ const Overview = () => {
                     );
                 })}
             </div>
-
-            {/* Order Status Chart */}
-            <div className="rounded-2xl border border-[#F0DDCD] bg-[#FFFCF8] p-5 shadow-sm">
-                <h2 className="mb-5 text-xl font-bold text-[#8B1E1E]">
+            <div className="min-w-0 rounded-2xl border border-[#F0DDCD] bg-[#FFFCF8] p-4 shadow-sm sm:p-5">
+                <h2 className="mb-5 text-lg font-bold text-[#8B1E1E] sm:text-xl">
                     Order Status Overview
                 </h2>
-
-                <div className="h-80">
+                <div className="h-72 w-full min-w-0 sm:h-80">
                     {orderChartData.some((item) => item.value > 0) ? (
                         <ResponsiveContainer width="100%" height="100%">
                             <PieChart>
@@ -177,7 +153,7 @@ const Overview = () => {
                                     nameKey="name"
                                     cx="50%"
                                     cy="50%"
-                                    outerRadius={105}
+                                    outerRadius="65%"
                                     label
                                 >
                                     {orderChartData.map((entry, index) => (
@@ -187,34 +163,30 @@ const Overview = () => {
                                         />
                                     ))}
                                 </Pie>
-
                                 <Tooltip />
-                                <Legend />
+                                <Legend
+                                    wrapperStyle={{ fontSize: "12px" }}
+                                />
                             </PieChart>
                         </ResponsiveContainer>
                     ) : (
-                        <div className="flex h-full items-center justify-center text-sm text-gray-500">
+                        <div className="flex h-full items-center justify-center text-center text-sm text-gray-500">
                             No order data available yet.
                         </div>
                     )}
                 </div>
             </div>
-
-            {/* Welcome Card */}
-            <div className="overflow-hidden rounded-2xl bg-linear-to-r from-[#8B1E1E] to-[#C62828] p-6 text-white shadow-md md:p-8">
+            <div className="overflow-hidden rounded-2xl bg-linear-to-r from-[#8B1E1E] to-[#C62828] p-5 text-white shadow-md sm:p-6 md:p-8">
                 <h2 className="text-xl font-bold md:text-2xl">
                     Welcome to PizzaHub!
                 </h2>
-
                 <p className="mt-3 max-w-xl text-sm leading-7 text-white/85">
                     Your favorite pizza is just a few clicks away.
                     Explore delicious menu items, place your orders
                     and track every delivery from your dashboard.
                 </p>
             </div>
-
         </div>
     );
 };
-
 export default Overview;

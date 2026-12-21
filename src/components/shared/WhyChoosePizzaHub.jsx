@@ -1,6 +1,5 @@
 
 "use client";
-
 import { motion, useReducedMotion } from "framer-motion";
 import {
     Pizza,
@@ -8,7 +7,6 @@ import {
     ShoppingBag,
     ClipboardCheck,
 } from "lucide-react";
-
 const benefits = [
     {
         id: 1,
@@ -39,16 +37,11 @@ const benefits = [
             "Stay updated and easily check your order status from your personal dashboard.",
     },
 ];
-
 const WhyChoosePizzaHub = () => {
     const shouldReduceMotion = useReducedMotion();
-
     return (
-        <section className="bg-[#FFF9F2] px-5 py-16 md:px-8 md:py-20 lg:py-24">
-
+        <section className="bg-white px-5 py-8 md:px-8 md:py-12 lg:py-16">
             <div className="mx-auto max-w-7xl">
-
-                {/* Section Heading */}
                 <motion.div
                     initial={{
                         opacity: 0,
@@ -67,14 +60,12 @@ const WhyChoosePizzaHub = () => {
                     <span className="mb-4 inline-block rounded-full border border-[#F0DDCD] bg-[#FFFCF8] px-5 py-2 text-sm font-semibold text-[#C62828]">
                         Why PizzaHub?
                     </span>
-
                     <h2 className="text-3xl font-extrabold leading-tight text-[#8B1E1E] sm:text-4xl lg:text-5xl">
                         Why Choose{" "}
                         <span className="text-[#F07818]">
                             PizzaHub?
                         </span>
                     </h2>
-
                     <p className="mt-5 text-base leading-8 text-[#765B50] md:text-lg">
                         Your favorite pizza experience starts here.
                         Discover local pizza shops, explore delicious
@@ -82,13 +73,9 @@ const WhyChoosePizzaHub = () => {
                         with PizzaHub.
                     </p>
                 </motion.div>
-
-                {/* Benefits Cards */}
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-
                     {benefits.map((benefit, index) => {
                         const Icon = benefit.icon;
-
                         return (
                             <motion.div
                                 key={benefit.id}
@@ -115,30 +102,21 @@ const WhyChoosePizzaHub = () => {
                                 }
                                 className="group rounded-2xl border border-[#F0DDCD] bg-[#FFFCF8] p-7 text-center shadow-sm transition-shadow duration-300 hover:shadow-xl hover:shadow-[#8B1E1E]/10"
                             >
-                                {/* Icon */}
                                 <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FCE9DC] text-[#C62828] transition-colors duration-300 group-hover:bg-[#C62828] group-hover:text-white">
                                     <Icon size={30} strokeWidth={1.8} />
                                 </div>
-
-                                {/* Title */}
                                 <h3 className="mb-3 text-xl font-bold text-[#8B1E1E]">
                                     {benefit.title}
                                 </h3>
-
-                                {/* Description */}
                                 <p className="text-sm leading-7 text-[#765B50]">
                                     {benefit.description}
                                 </p>
                             </motion.div>
                         );
                     })}
-
                 </div>
-
             </div>
-
         </section>
     );
 };
-
 export default WhyChoosePizzaHub;
