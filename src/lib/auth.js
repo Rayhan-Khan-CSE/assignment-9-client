@@ -5,6 +5,7 @@ import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins";
 const client = new MongoClient(process.env.DB_URI);
 const db = client.db("pizza-hub");
+//new
 export const auth = betterAuth({
   database: mongodbAdapter(db, {
     client,
