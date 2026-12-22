@@ -20,7 +20,13 @@ const FeaturedMenuItems = () => {
             try {
                 const result = await apiFetch("/menuItems");
                 if (!ignore) {
-                    setItems(Array.isArray(result) ? result : []);
+                    setItems(
+                        Array.isArray(result)
+                            ? result
+                                .filter((item) => item.status === "Approved")
+                                .slice(0, 6)
+                            : []
+                    );
                 }
             } catch (error) {
                 console.error("Featured menu error:", error);
@@ -95,7 +101,6 @@ const FeaturedMenuItems = () => {
                                     key={item._id}
                                     className="group min-w-0 overflow-hidden rounded-2xl border border-[#F0DDCD] bg-[#FFFCF8] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#8B1E1E]/10"
                                 >
-                                    {/* Pizza Image */}
                                     <div className="relative h-52 overflow-hidden bg-[#FCE9DC] sm:h-56">
                                         {item.image ? (
                                             <Image

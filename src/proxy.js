@@ -68,7 +68,7 @@ export async function proxy(request) {
 }
 export const config = {
     matcher: [
-        "/menu/:path*",
+        "/menu/:path+",
         "/profile",
         "/dashboard/:path*",
     ],
